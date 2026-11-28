@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio in AWS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161D26; --line:#656871; --panel:#161D26; --card:#1D2632; --code:#0E141B;
+  --ink:#FFFFFF; --mute:#AEB4BF;
+  --pink:#FF57E9; --purple:#AD5CFF; --orange:#FF9900; --blue:#41B3FF; --green:#00E582;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B1016;overflow:hidden;color:var(--ink);font-family:var(--sans)}
+.deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1))}
+.slide{position:absolute;inset:0;background:var(--bg);opacity:0;visibility:hidden;transform:translateX(30px);transition:opacity .35s,transform .35s,visibility .35s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:120px 120px}
+.sq{position:absolute;width:120px;height:120px;left:calc(var(--x)*120px);top:calc(var(--y)*120px);background:var(--c,var(--pink))}
+.sq.w2{width:240px}.sq.h2{height:240px}
+
+/* chrome injected by JS */
+.hd,.ft{position:absolute;left:0;right:0;height:120px;display:flex;align-items:center;font-family:var(--mono);font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hd{top:0}.ft{bottom:0}
+.logo{width:120px;height:120px;background:url(aws-logo.svg) center/62px no-repeat;flex:none}
+.hd .kicker{margin-left:30px;color:var(--ink)}
+.ft .org{margin-left:150px}
+.ft .ver{margin-left:auto;margin-right:24px;text-transform:none}.ft .num{margin-right:330px}
+
+/* content panel: blank area like the template, grid shows only in the margins */
+.body{position:absolute;left:120px;top:120px;width:1680px;height:840px;padding:56px 72px;background:var(--panel);box-shadow:0 0 0 1px rgba(101,104,113,.7);display:flex;flex-direction:column}
+.body.full{left:0;width:1920px;padding-left:192px;padding-right:192px}
+
+h1,h2,h3{font-family:var(--mono);margin:0;font-weight:800;letter-spacing:.01em}
+h1{font-size:104px;line-height:1.08;text-transform:uppercase}
+h2{font-size:64px;line-height:1.1;margin-bottom:36px;text-transform:uppercase}
+h3{font-size:34px;margin-bottom:14px}
+p,li{font-size:32px;line-height:1.45;margin:0}
+.lead{font-size:38px;color:var(--mute);max-width:1300px}
+.mute{color:var(--mute)}
+ul.clean{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+ul.clean li{padding-left:44px;position:relative}
+ul.clean li::before{content:"";position:absolute;left:0;top:.45em;width:18px;height:18px;background:var(--acc,var(--blue))}
+.pill{display:inline-block;font:700 24px var(--sans);letter-spacing:.04em;text-transform:uppercase;background:var(--orange);color:#161D26;padding:10px 22px;border-radius:999px}
+.tag{display:inline-block;font:600 22px var(--mono);border:1px solid var(--line);padding:6px 14px;margin:0 10px 10px 0;color:var(--mute)}
+.hl{color:var(--acc,var(--blue))}
+.row{display:flex;gap:32px}
+.grid{display:grid;gap:28px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid #2B3644;padding:30px 32px;position:relative}
+.card::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;background:var(--acc,var(--blue))}
+.card p{font-size:27px;color:var(--mute)}
+.card h3{font-size:30px}
+.step{font:800 26px var(--mono);color:var(--acc,var(--blue));margin-bottom:8px}
+
+/* code */
+.code{position:relative;background:var(--code);border:1px solid #2B3644;flex:1;min-height:0}
+.code pre{margin:0;padding:28px 32px;font:500 23px/1.5 var(--mono);color:#DDE3EA;white-space:pre-wrap;overflow:auto;height:100%}
+.copy{position:absolute;top:14px;right:14px;font:700 20px var(--mono);background:var(--acc,var(--blue));color:#161D26;border:0;padding:10px 18px;cursor:pointer}
+.copy.ok{background:var(--green)}
+.c-k{color:var(--pink)}.c-s{color:var(--green)}.c-c{color:#7D8590}
+
+/* tabs */
+.tabs{display:flex;gap:0;margin-bottom:26px}
+.tabs button{font:700 26px var(--mono);background:transparent;color:var(--mute);border:1px solid var(--line);padding:16px 30px;cursor:pointer;margin-right:-1px}
+.tabs button[aria-selected=true]{background:var(--acc,var(--blue));color:#161D26;border-color:var(--acc,var(--blue))}
+[role=tabpanel][hidden]{display:none}
+[role=tabpanel]{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* diagram */
+.flow{display:flex;align-items:center;gap:0}
+.node{border:2px solid var(--c,var(--blue));padding:26px 28px;min-width:250px;text-align:center;background:var(--card)}
+.node b{display:block;font:800 30px var(--mono);margin-bottom:6px;color:var(--c,var(--blue))}
+.node span{font-size:24px;color:var(--mute)}
+.arrow{flex:1;min-width:60px;height:2px;background:var(--line);position:relative;margin:0 6px}
+.arrow::after{content:"";position:absolute;right:-2px;top:-9px;border:10px solid transparent;border-left:14px solid var(--line);border-right:0}
+.arrow i{position:absolute;top:-40px;left:0;right:0;text-align:center;font:600 20px var(--mono);color:var(--mute);font-style:normal}
+
+/* checklist */
+.checks label{display:flex;gap:22px;align-items:flex-start;font-size:32px;line-height:1.4;cursor:pointer;padding:14px 0;border-bottom:1px solid #2B3644}
+.checks input{appearance:none;width:36px;height:36px;border:2px solid var(--line);flex:none;margin-top:4px;cursor:pointer;display:grid;place-content:center}
+.checks input:checked{background:var(--green);border-color:var(--green)}
+.checks input:checked::after{content:"";width:10px;height:18px;border:solid #161D26;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.checks input:checked + span{color:var(--mute);text-decoration:line-through}
+
+/* accordion */
+details{border:1px solid #2B3644;background:var(--card);margin-bottom:14px}
+summary{font:700 28px var(--mono);padding:22px 28px;cursor:pointer;list-style:none;display:flex;gap:18px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--acc,var(--orange));width:24px}
+details[open] summary::before{content:"-"}
+details p{padding:0 28px 24px 70px;font-size:28px;color:var(--mute)}
+
+/* timer */
+.timer{display:flex;align-items:center;gap:24px}
+.timer output{font:800 120px var(--mono);letter-spacing:.02em;min-width:430px}
+.timer output.done{color:var(--orange)}
+.btn{font:700 24px var(--mono);background:transparent;color:var(--ink);border:1px solid var(--line);padding:16px 26px;cursor:pointer}
+.btn.primary{background:var(--acc,var(--blue));color:#161D26;border-color:var(--acc,var(--blue))}
+
+/* prompt builder */
+.builder{display:grid;grid-template-columns:600px 1fr;gap:40px;flex:1;min-height:0}
+.form{display:grid;gap:14px;align-content:start}
+.form label{font:600 20px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.form input,.form textarea,.form select{width:100%;margin-top:6px;font:400 22px var(--sans);color:var(--ink);background:var(--code);border:1px solid #2B3644;padding:10px 14px}
+.form textarea{resize:none;height:84px}
+.form input:focus,.form textarea:focus,.form select:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* timeline */
+.agenda{display:grid;gap:0}
+.agenda div{display:grid;grid-template-columns:180px 1fr 200px;align-items:center;padding:20px 0;border-bottom:1px solid #2B3644;font-size:32px}
+.agenda time{font:800 32px var(--mono);color:var(--acc,var(--blue))}
+.agenda em{font:600 22px var(--mono);font-style:normal;color:var(--mute);text-align:right}
+.agenda .hands em{color:var(--green)}
+
+/* nav */
+.nav{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:10;opacity:.25;transition:opacity .2s}
+.nav:hover,.nav:focus-within{opacity:1}
+.nav button{font:700 16px var(--mono);background:#1D2632;color:#fff;border:1px solid var(--line);padding:10px 14px;cursor:pointer}
+.bar{position:fixed;left:0;bottom:0;height:4px;background:var(--orange);z-index:10;transition:width .3s}
+.menu{position:fixed;inset:0;background:rgba(11,16,22,.94);z-index:20;display:none;overflow:auto;padding:40px}
+.menu.open{display:block}
+.menu ol{columns:3;column-gap:90px;max-width:1400px;margin:0 auto;font:500 18px/1.9 var(--mono)}
+.menu li{break-inside:avoid}
+.menu a{color:#fff;text-decoration:none}.menu a:hover,.menu a:focus{color:var(--orange)}
+.menu p{text-align:center;color:var(--mute);font:14px var(--mono)}
+.qr{background:#fff;padding:18px;width:max-content}
+.qr img,.qr canvas{display:block}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" data-title="Title">
+  <i class="sq" style="--x:9;--y:1;--c:var(--blue)"></i>
+  <i class="sq w2 h2" style="--x:10;--y:2;--c:var(--blue)"></i>
+  <i class="sq w2 h2" style="--x:13;--y:1;--c:var(--blue)"></i>
+  <i class="sq" style="--x:9;--y:5;--c:var(--blue)"></i>
+  <i class="sq" style="--x:0;--y:6;--c:var(--blue)"></i>
+  <i class="sq" style="--x:15;--y:7;--c:var(--orange)"></i>
+  <div style="position:absolute;left:150px;top:190px;width:1000px">
+    <span class="pill">Free · Hands-on workshop</span>
+    <h1 style="margin:44px 0 60px">Create a<br>portfolio<br>website in AWS</h1>
+    <p class="mono" style="font:500 34px var(--mono);line-height:1.9">LAB 42, SCIENCE PARK 900<br>NOVEMBER 24, 16:30 - 18:30</p>
+  </div>
+  <p style="position:absolute;left:150px;top:830px;font:500 26px var(--mono);color:var(--mute)">Prompt it with AI. Ship it on S3 + CloudFront.</p>
+</section>
+
+<!-- 2 ABOUT -->
+<section class="slide" data-title="About me" data-kicker="Your host">
+  <i class="sq" style="--x:0;--y:0;--c:var(--pink)"></i><i class="sq" style="--x:15;--y:8;--c:var(--pink)"></i>
+  <div class="body" style="flex-direction:row;align-items:center;gap:90px">
+    <div style="flex:none;position:relative;padding:0 0 24px 24px">
+      <i style="position:absolute;left:0;bottom:0;width:120px;height:120px;background:var(--pink)"></i>
+      <img src="pp-aws.png" alt="Muhammad Sumon Molla Selim" style="position:relative;display:block;width:440px;height:600px;object-fit:cover;object-position:50% 35%">
+    </div>
+    <div>
+      <p class="mute" style="font:600 26px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:20px">Hi, I am</p>
+      <h2 style="font-size:66px;text-transform:none">Muhammad Sumon<br>Molla Selim</h2>
+      <ul class="clean" style="--acc:var(--pink)">
+        <li>AWS Community Builder</li>
+        <li>AWS Student Builder Group Leader, University of Amsterdam</li>
+        <li>MSc. Student, Security and Network Engineering (SNE)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 AGENDA -->
+<section class="slide" data-title="Agenda" data-kicker="Today">
+  <i class="sq" style="--x:0;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:15;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange)">
+    <h2>Agenda</h2>
+    <div class="agenda">
+      <div><time>16:30</time><span>Welcome and intro</span><em>10 min</em></div>
+      <div class="hands"><time>16:40</time><span>Onboarding: AWS Builder Center + Kiro</span><em>HANDS-ON · 15</em></div>
+      <div><time>16:55</time><span>Prompt engineering 101</span><em>15 min</em></div>
+      <div class="hands"><time>17:10</time><span>Build your portfolio with Kiro</span><em>HANDS-ON · 30</em></div>
+      <div class="hands"><time>17:40</time><span>Deploy on Amazon S3 + CloudFront</span><em>HANDS-ON · 35</em></div>
+      <div><time>18:15</time><span>Show and tell: share your live URL</span><em>10 min</em></div>
+      <div><time>18:25</time><span>Next steps, Q&amp;A</span><em>5 min</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 GOAL -->
+<section class="slide" data-title="What we build" data-kicker="The goal">
+  <i class="sq" style="--x:15;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:0;--y:8;--c:var(--blue)"></i>
+  <div class="body">
+    <h2>By 18:30 you have a <span class="hl">live</span> portfolio</h2>
+    <p class="lead" style="margin-bottom:80px">A static website about you, written with AI, served over HTTPS from AWS. A link you can put on your CV.</p>
+    <div class="flow">
+      <div class="node" style="--c:var(--pink)"><b>You</b><span>a good prompt</span></div>
+      <div class="arrow"><i>prompt</i></div>
+      <div class="node" style="--c:var(--purple)"><b>Kiro</b><span>AI IDE that writes the code</span></div>
+      <div class="arrow"><i>files</i></div>
+      <div class="node" style="--c:var(--orange)"><b>Amazon S3</b><span>stores the files</span></div>
+      <div class="arrow"><i>origin</i></div>
+      <div class="node" style="--c:var(--blue)"><b>CloudFront</b><span>HTTPS + global cache</span></div>
+    </div>
+    <p class="mute" style="margin-top:auto;font:500 26px var(--mono)">https://dxxxxxxxxxxxx.cloudfront.net  →  your portfolio, worldwide</p>
+  </div>
+</section>
+
+<!-- 5 CHECKLIST -->
+<section class="slide" data-title="Before we start" data-kicker="Checklist">
+  <i class="sq" style="--x:0;--y:0;--c:var(--green)"></i><i class="sq" style="--x:15;--y:8;--c:var(--green)"></i>
+  <div class="body">
+    <h2>Before we start</h2>
+    <div class="checks" data-store="prereq">
+      <label><input type="checkbox"><span>Laptop with a modern browser</span></label>
+      <label><input type="checkbox"><span>An AWS account you can sign in to (root or an IAM user with S3 and CloudFront access)</span></label>
+      <label><input type="checkbox"><span>Your university email (needed for the student offers)</span></label>
+      <label><input type="checkbox"><span>Your content: short bio, skills, 2-3 projects, links (CV or LinkedIn works)</span></label>
+      <label><input type="checkbox"><span>Optional: a photo of you and project screenshots</span></label>
+    </div>
+    <p class="mute" style="margin-top:auto;font-size:26px">Next: AWS Builder Center account, Kiro for Students, install Kiro.</p>
+  </div>
+</section>
+
+<!-- ONBOARDING 1: BUILDER CENTER -->
+<section class="slide" data-title="Onboarding: AWS Builder Center" data-kicker="Onboarding · 1 / 3">
+  <i class="sq" style="--x:15;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:0;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange);flex-direction:row;gap:80px;align-items:center">
+    <div style="flex:1">
+      <p class="step">STEP 01</p>
+      <h2>Join AWS Builder Center</h2>
+      <ul class="clean" style="--acc:var(--orange);gap:16px">
+        <li>Scan the QR code → <b>Sign up</b></li>
+        <li>Create an <b>AWS Builder ID</b> with your <b>university email</b></li>
+        <li>Enter the code from your inbox, set a password</li>
+        <li>Pick your alias and finish your profile</li>
+        <li>Verify your student status to unlock the <b>AWS Skill Builder subscription</b> ($449 value)</li>
+      </ul>
+      <p class="mute" style="margin-top:30px;font-size:26px">Free courses, labs and community. You reuse this Builder ID to sign in to Kiro.</p>
+    </div>
+    <div style="text-align:center">
+      <div class="qr" data-qr="https://mol.la/awsbc" data-size="300"></div>
+      <p style="font:700 30px var(--mono);margin-top:20px">MOL.LA/AWSBC</p>
+    </div>
+  </div>
+</section>
+
+<!-- ONBOARDING 2: KIRO STUDENTS -->
+<section class="slide" data-title="Onboarding: Kiro for Students" data-kicker="Onboarding · 2 / 3">
+  <i class="sq" style="--x:0;--y:0;--c:var(--purple)"></i><i class="sq" style="--x:15;--y:8;--c:var(--purple)"></i>
+  <div class="body" style="--acc:var(--purple);flex-direction:row;gap:80px;align-items:center">
+    <div style="flex:1">
+      <p class="step">STEP 02</p>
+      <h2>Claim Kiro for Students</h2>
+      <ul class="clean" style="--acc:var(--purple);gap:16px">
+        <li>Open <b>kiro.dev/students</b> (QR code)</li>
+        <li>Sign in with your <b>AWS Builder ID</b> (university email)</li>
+        <li>Open your account usage page and look for the <b>"You are eligible"</b> banner</li>
+        <li>Do the one-time student check with <b>SheerID</b></li>
+      </ul>
+      <div class="card" style="--acc:var(--green);margin-top:34px"><p style="color:var(--ink)"><b>1,000 credits a month for 12 months.</b> No credit card. More than enough for today.</p></div>
+      <p class="mute" style="margin-top:20px;font-size:24px">University not on the list? The Kiro free tier (50 credits a month) is enough for one portfolio if you keep prompts focused.</p>
+    </div>
+    <div style="text-align:center">
+      <div class="qr" data-qr="https://kiro.dev/students" data-size="300"></div>
+      <p style="font:700 30px var(--mono);margin-top:20px">KIRO.DEV/STUDENTS</p>
+    </div>
+  </div>
+</section>
+
+<!-- ONBOARDING 3: INSTALL KIRO -->
+<section class="slide" data-title="Onboarding: Install Kiro" data-kicker="Onboarding · 3 / 3">
+  <i class="sq" style="--x:15;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:0;--y:8;--c:var(--blue)"></i>
+  <div class="body" style="flex-direction:row;gap:80px;align-items:center">
+    <div style="flex:1">
+      <p class="step">STEP 03</p>
+      <h2>Install Kiro</h2>
+      <div class="grid g2" style="gap:22px">
+        <div class="card"><h3>1 · Download</h3><p>kiro.dev → <b>Download</b> for macOS, Windows or Linux.</p></div>
+        <div class="card" style="--acc:var(--orange)"><h3>2 · Install</h3><p>macOS: drag to Applications. Windows: run the installer. Linux: .deb or .tar.gz.</p></div>
+        <div class="card" style="--acc:var(--purple)"><h3>3 · Sign in</h3><p>Launch Kiro → <b>AWS Builder ID</b>. Same account as your student plan.</p></div>
+        <div class="card" style="--acc:var(--green)"><h3>4 · Open a folder</h3><p>Create an empty folder <code class="hl">portfolio</code> → <b>Open folder</b> in Kiro.</p></div>
+      </div>
+      <p class="mute" style="margin-top:22px;font-size:24px">Kiro is based on VS Code: you can import your VS Code settings on first launch, or skip.</p>
+    </div>
+    <div style="text-align:center">
+      <div class="qr" data-qr="https://kiro.dev/downloads" data-size="260"></div>
+      <p style="font:700 28px var(--mono);margin-top:20px">KIRO.DEV/DOWNLOADS</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 SECTION PART 1 -->
+<section class="slide" data-title="Part 1: Prompt engineering">
+  <i class="sq" style="--x:0;--y:0;--c:var(--pink)"></i>
+  <i class="sq w2" style="--x:12;--y:2;--c:var(--purple)"></i>
+  <i class="sq" style="--x:14;--y:3;--c:var(--pink)"></i>
+  <i class="sq" style="--x:15;--y:8;--c:var(--pink)"></i>
+  <div style="position:absolute;left:150px;top:330px">
+    <p style="font:700 34px var(--mono);color:var(--pink);margin-bottom:24px">PART 01</p>
+    <h1>Prompt<br>engineering</h1>
+    <p class="lead" style="margin-top:40px">Talk to the AI like a good client talks to a designer.</p>
+  </div>
+</section>
+
+<!-- 7 ANATOMY -->
+<section class="slide" data-title="Anatomy of a prompt" data-kicker="Part 1 · Prompting">
+  <i class="sq" style="--x:15;--y:0;--c:var(--pink)"></i><i class="sq" style="--x:0;--y:8;--c:var(--pink)"></i>
+  <div class="body" style="--acc:var(--pink)">
+    <h2>Anatomy of a good prompt</h2>
+    <div class="grid g3">
+      <div class="card"><p class="step">01 ROLE</p><h3>Who should it be?</h3><p>"You are a senior front-end developer and designer."</p></div>
+      <div class="card" style="--acc:var(--purple)"><p class="step">02 CONTEXT</p><h3>What does it need to know?</h3><p>Your name, bio, skills, projects, links. Real data beats lorem ipsum.</p></div>
+      <div class="card" style="--acc:var(--orange)"><p class="step">03 TASK</p><h3>What exactly to build?</h3><p>A one-page portfolio: hero, about, skills, projects, contact.</p></div>
+      <div class="card" style="--acc:var(--blue)"><p class="step">04 CONSTRAINTS</p><h3>What are the rules?</h3><p>Plain HTML/CSS/JS, no backend, relative paths, responsive, accessible.</p></div>
+      <div class="card" style="--acc:var(--green)"><p class="step">05 FORMAT</p><h3>What should it return?</h3><p>File names and structure. "index.html at the root."</p></div>
+      <div class="card" style="--acc:var(--pink)"><p class="step">06 ITERATE</p><h3>Then refine</h3><p>One change per follow-up prompt. Review, then ask for the next.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 BAD VS GOOD -->
+<section class="slide" data-title="Bad vs good prompt" data-kicker="Part 1 · Prompting">
+  <i class="sq" style="--x:0;--y:0;--c:var(--purple)"></i><i class="sq" style="--x:15;--y:8;--c:var(--purple)"></i>
+  <div class="body" style="--acc:var(--purple)">
+    <h2>Same tool, different prompt</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="bg1">✕ Vague</button>
+      <button role="tab" aria-selected="false" aria-controls="bg2">✓ Specific</button>
+    </div>
+    <div role="tabpanel" id="bg1">
+      <div class="code" style="flex:none"><pre>make me a portfolio website</pre></div>
+      <ul class="clean" style="--acc:var(--pink);margin-top:40px">
+        <li>The AI invents your name, job and projects</li>
+        <li>You get a framework and a backend you can not host on S3 as is</li>
+        <li>Five more prompts to undo what you never wanted</li>
+      </ul>
+    </div>
+    <div role="tabpanel" id="bg2" hidden>
+      <div class="code" style="flex:none"><pre><span class="c-k">You are</span> a senior front-end developer.
+<span class="c-k">Build</span> a one-page portfolio for <span class="c-s">Alex Jansen, MSc student in Security and Network Engineering</span>.
+<span class="c-k">Sections:</span> hero, about, skills, projects (3 cards with links), contact (mailto).
+<span class="c-k">Rules:</span> plain HTML, CSS and vanilla JS. No frameworks, no build step, no backend.
+       Relative paths only. Responsive from 360px. WCAG AA contrast.
+<span class="c-k">Output:</span> index.html, styles.css, script.js and an assets/ folder.</pre></div>
+      <ul class="clean" style="--acc:var(--green);margin-top:40px">
+        <li>Your real content, the right stack, files ready for S3</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- KIRO MODES -->
+<section class="slide" data-title="Prompting in Kiro" data-kicker="Part 1 · Kiro">
+  <i class="sq" style="--x:0;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:15;--y:8;--c:var(--blue)"></i>
+  <div class="body">
+    <h2>Three ways to prompt Kiro</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="k1">Vibe</button>
+      <button role="tab" aria-selected="false" aria-controls="k2">Spec</button>
+      <button role="tab" aria-selected="false" aria-controls="k3">Steering</button>
+    </div>
+    <div role="tabpanel" id="k1">
+      <div class="grid g2">
+        <div class="card"><h3>What it is</h3><p>Chat first, then build. You prompt, Kiro writes the files in your folder.</p></div>
+        <div class="card" style="--acc:var(--green)"><h3>Use it for</h3><p>Today. Fast results for a small one-page site.</p></div>
+        <div class="card" style="--acc:var(--orange)"><h3>How</h3><p>Open the Kiro chat → new <b>Vibe</b> session → paste your master prompt.</p></div>
+        <div class="card" style="--acc:var(--purple)"><h3>Autopilot or Supervised</h3><p>Autopilot applies changes for you. Supervised lets you review each one. Pick Supervised to learn.</p></div>
+      </div>
+    </div>
+    <div role="tabpanel" id="k2" hidden>
+      <div class="grid g3">
+        <div class="card"><p class="step">01</p><h3>requirements.md</h3><p>Kiro turns your prompt into user stories with acceptance criteria. You edit them.</p></div>
+        <div class="card" style="--acc:var(--orange)"><p class="step">02</p><h3>design.md</h3><p>Structure, files, components and styling plan, written before any code.</p></div>
+        <div class="card" style="--acc:var(--green)"><p class="step">03</p><h3>tasks.md</h3><p>A checklist of small tasks. Run them one by one and review each result.</p></div>
+      </div>
+      <p class="mute" style="margin-top:30px;font-size:27px">Saved in <code>.kiro/specs/</code>. This is prompt engineering built into the tool: plan first, then code. Great for bigger projects.</p>
+    </div>
+    <div role="tabpanel" id="k3" hidden>
+      <p class="mute" style="font-size:27px;margin-bottom:18px">Rules Kiro follows in <b>every</b> prompt. Create <code class="hl">.kiro/steering/tech.md</code>:</p>
+      <div class="code"><button class="copy" data-copy="steer">Copy</button><pre id="steer"># Tech rules for this portfolio
+- Plain HTML, CSS and vanilla JavaScript. No frameworks, no npm, no build step.
+- index.html in the project root. Relative paths only.
+- No backend. The site is hosted as static files on Amazon S3 + CloudFront.
+- Responsive from 360px. Semantic HTML, alt text, WCAG AA contrast.</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 PROMPT BUILDER -->
+<section class="slide" data-title="Prompt builder" data-kicker="Part 1 · Your prompt">
+  <i class="sq" style="--x:15;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:0;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange);padding-top:40px;padding-bottom:40px">
+    <h2 style="margin-bottom:24px">Build your master prompt</h2>
+    <div class="builder">
+      <form class="form" id="pb" autocomplete="off">
+        <label>Name<input name="name" placeholder="Alex Jansen"></label>
+        <label>Role<input name="role" placeholder="MSc student, Security and Network Engineering"></label>
+        <label>Skills<input name="skills" placeholder="Python, Linux, AWS, networking"></label>
+        <label>Projects (one per line)<textarea name="projects" placeholder="Home lab SIEM - Wazuh on a Raspberry Pi - github.com/alex/siem"></textarea></label>
+        <label>Links<input name="links" placeholder="github.com/alex, linkedin.com/in/alex, alex@example.com"></label>
+        <label>Style<select name="vibe"><option>clean and minimal, lots of white space</option><option>dark, bold and techy, monospace headings</option><option>colorful and playful, rounded shapes</option><option>retro terminal look, green on black</option></select></label>
+      </form>
+      <div class="code"><button class="copy" data-copy="pbout">Copy</button><pre id="pbout"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 ITERATE -->
+<section class="slide" data-title="Follow-up prompts" data-kicker="Part 1 · Iterate">
+  <i class="sq" style="--x:15;--y:0;--c:var(--pink)"></i><i class="sq" style="--x:0;--y:8;--c:var(--pink)"></i>
+  <div class="body" style="--acc:var(--pink)">
+    <h2>Refine, one change at a time</h2>
+    <div class="code"><button class="copy" data-copy="iter">Copy</button><pre id="iter"><span class="c-c"># Design</span>
+Make the hero shorter and put my photo (assets/me.jpg) on the right. Keep the rest unchanged.
+
+<span class="c-c"># Content</span>
+Rewrite my bio in 3 short sentences. Friendly, first person, no buzzwords.
+
+<span class="c-c"># Quality</span>
+Check accessibility: alt text, heading order, keyboard focus, color contrast. Fix what fails.
+Test the layout at 360px wide. Nothing should overflow horizontally.
+
+<span class="c-c"># Ready for S3</span>
+Make sure every path is relative and index.html is in the project root. List all files.</pre></div>
+    <p class="mute" style="margin-top:24px;font-size:26px">Tip: if the AI breaks something, say what broke and what you expected. Do not start over.</p>
+  </div>
+</section>
+
+<!-- 12 HANDS-ON 1 -->
+<section class="slide" data-title="Hands-on: build" data-kicker="Hands-on 1">
+  <i class="sq" style="--x:0;--y:0;--c:var(--green)"></i><i class="sq w2" style="--x:13;--y:0;--c:var(--green)"></i><i class="sq" style="--x:15;--y:8;--c:var(--green)"></i>
+  <div class="body" style="--acc:var(--green)">
+    <h2>Build time</h2>
+    <div class="row" style="align-items:flex-start;gap:80px">
+      <div style="flex:1">
+        <div class="checks" data-store="build">
+          <label><input type="checkbox"><span>Open a Kiro Vibe session and paste your master prompt</span></label>
+          <label><input type="checkbox"><span>Replace any fake content with your own</span></label>
+          <label><input type="checkbox"><span>Refine with 2-3 follow-up prompts</span></label>
+          <label><input type="checkbox"><span>Have a folder with <code>index.html</code> at the top level</span></label>
+          <label><input type="checkbox"><span>Open it locally: it works with no server</span></label>
+        </div>
+      </div>
+      <div class="timer" data-min="30" style="flex-direction:column;align-items:flex-start">
+        <output>30:00</output>
+        <div class="row" style="gap:12px"><button class="btn primary" data-t="go">Start</button><button class="btn" data-t="reset">Reset</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 SECTION PART 2 -->
+<section class="slide" data-title="Part 2: Deploy on AWS">
+  <i class="sq" style="--x:0;--y:0;--c:var(--orange)"></i>
+  <i class="sq w2 h2" style="--x:12;--y:2;--c:var(--blue)"></i>
+  <i class="sq" style="--x:14;--y:4;--c:var(--orange)"></i>
+  <i class="sq" style="--x:15;--y:8;--c:var(--orange)"></i>
+  <div style="position:absolute;left:150px;top:330px">
+    <p style="font:700 34px var(--mono);color:var(--orange);margin-bottom:24px">PART 02</p>
+    <h1>Deploy on<br>S3 + CloudFront</h1>
+    <p class="lead" style="margin-top:40px">From a folder on your laptop to an HTTPS URL.</p>
+  </div>
+</section>
+
+<!-- 14 WHY -->
+<section class="slide" data-title="Why S3 + CloudFront" data-kicker="Part 2 · Architecture">
+  <i class="sq" style="--x:15;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:0;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange)">
+    <h2>How it fits together</h2>
+    <div class="flow" style="margin:50px 0 70px">
+      <div class="node" style="--c:var(--pink)"><b>Visitor</b><span>browser</span></div>
+      <div class="arrow"><i>HTTPS</i></div>
+      <div class="node" style="--c:var(--blue);min-width:340px"><b>CloudFront</b><span>edge locations, cache, TLS</span></div>
+      <div class="arrow"><i>OAC (signed)</i></div>
+      <div class="node" style="--c:var(--orange);min-width:340px"><b>S3 bucket</b><span>private, your files</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="card" style="--acc:var(--orange)"><h3>S3</h3><p>Object storage. Holds index.html, CSS, JS and images. Stays <b>private</b>.</p></div>
+      <div class="card"><h3>CloudFront</h3><p>CDN. Free HTTPS URL, fast worldwide, caches your files close to visitors.</p></div>
+      <div class="card" style="--acc:var(--green)"><h3>OAC</h3><p>Origin Access Control. Only your distribution can read the bucket.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 STEP 1 -->
+<section class="slide" data-title="Step 1: Create the bucket" data-kicker="Part 2 · Step 1 / 5">
+  <i class="sq" style="--x:0;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:15;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange)">
+    <p class="step">STEP 01</p>
+    <h2>Create an S3 bucket</h2>
+    <ul class="clean" style="--acc:var(--orange)">
+      <li>Console → search <b>S3</b> → <b>Create bucket</b></li>
+      <li>Region: <b>Europe (Frankfurt) eu-central-1</b> (any Region works)</li>
+      <li>Bucket name: globally unique, lowercase, e.g. <code class="hl">portfolio-alexjansen-2026</code></li>
+      <li><b>Block all public access: keep it ON.</b> CloudFront reads it, not the public.</li>
+      <li>Leave the rest as default → <b>Create bucket</b></li>
+    </ul>
+    <p class="mute" style="margin-top:auto;font-size:26px">No need for "Static website hosting". That is the old, HTTP-only, public-bucket way.</p>
+  </div>
+</section>
+
+<!-- 16 STEP 2 -->
+<section class="slide" data-title="Step 2: Upload files" data-kicker="Part 2 · Step 2 / 5">
+  <i class="sq" style="--x:15;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:0;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange)">
+    <p class="step">STEP 02</p>
+    <h2>Upload your site</h2>
+    <div class="row" style="gap:60px">
+      <ul class="clean" style="--acc:var(--orange);flex:1">
+        <li>Open the bucket → <b>Upload</b></li>
+        <li><b>Add files</b> for index.html etc., <b>Add folder</b> for assets/</li>
+        <li>Or drag and drop the <b>contents</b> of your folder</li>
+        <li><b>Upload</b></li>
+      </ul>
+      <div style="flex:1">
+        <div class="grid g2" style="gap:20px">
+          <div class="card" style="--acc:var(--green)"><h3 style="color:var(--green)">✓ Right</h3><pre style="font:500 24px/1.6 var(--mono);margin:0;color:var(--mute)">index.html
+styles.css
+script.js
+assets/</pre></div>
+          <div class="card" style="--acc:var(--pink)"><h3 style="color:var(--pink)">✕ Wrong</h3><pre style="font:500 24px/1.6 var(--mono);margin:0;color:var(--mute)">my-site/
+  index.html
+  styles.css
+  ...</pre></div>
+        </div>
+        <p class="mute" style="margin-top:20px;font-size:26px">index.html must be at the bucket root.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 STEP 3 -->
+<section class="slide" data-title="Step 3: CloudFront distribution" data-kicker="Part 2 · Step 3 / 5">
+  <i class="sq" style="--x:0;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:15;--y:8;--c:var(--blue)"></i>
+  <div class="body">
+    <p class="step">STEP 03</p>
+    <h2>Create a CloudFront distribution</h2>
+    <ul class="clean" style="gap:14px">
+      <li>Console → search <b>CloudFront</b> → <b>Create distribution</b></li>
+      <li>If asked for a pricing plan, pick the <b>Free</b> plan (or pay-as-you-go)</li>
+      <li>Origin type: <b>Amazon S3</b> → <b>Browse S3</b> → choose your bucket</li>
+      <li>Origin access: <b>Origin access control (OAC)</b>, and let CloudFront <b>update the bucket policy</b> for you</li>
+      <li>Viewer: <b>Redirect HTTP to HTTPS</b></li>
+      <li>Security / WAF: skip it for this workshop</li>
+      <li><b>Default root object: <code class="hl">index.html</code></b> (in Settings, edit later if you missed it)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 18 STEP 4 -->
+<section class="slide" data-title="Step 4: Bucket policy" data-kicker="Part 2 · Step 4 / 5">
+  <i class="sq" style="--x:15;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:0;--y:8;--c:var(--blue)"></i>
+  <div class="body">
+    <p class="step">STEP 04</p>
+    <h2>Check the bucket policy</h2>
+    <p class="mute" style="font-size:28px;margin-bottom:24px">S3 → bucket → <b>Permissions</b> → <b>Bucket policy</b>. If CloudFront did not add it, paste this and fill in your values:</p>
+    <div class="code"><button class="copy" data-copy="policy">Copy</button><pre id="policy">{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "AllowCloudFrontServicePrincipalReadOnly",
+    "Effect": "Allow",
+    "Principal": { "Service": "cloudfront.amazonaws.com" },
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::<span class="hl">YOUR-BUCKET-NAME</span>/*",
+    "Condition": {
+      "StringEquals": {
+        "AWS:SourceArn": "arn:aws:cloudfront::<span class="hl">ACCOUNT-ID</span>:distribution/<span class="hl">DISTRIBUTION-ID</span>"
+      }
+    }
+  }]
+}</pre></div>
+  </div>
+</section>
+
+<!-- 19 STEP 5 -->
+<section class="slide" data-title="Step 5: Go live" data-kicker="Part 2 · Step 5 / 5">
+  <i class="sq" style="--x:0;--y:0;--c:var(--green)"></i><i class="sq" style="--x:15;--y:8;--c:var(--green)"></i>
+  <div class="body" style="--acc:var(--green)">
+    <p class="step">STEP 05</p>
+    <h2>Go live</h2>
+    <ul class="clean" style="--acc:var(--green)">
+      <li>Wait until <b>Last modified</b> changes from <i>Deploying</i> to a date (about 5 min)</li>
+      <li>Copy the <b>Distribution domain name</b></li>
+      <li>Open <code class="hl">https://dxxxxxxxxxxxx.cloudfront.net</code></li>
+      <li>Check on your phone too</li>
+    </ul>
+    <p style="margin-top:auto;font:800 56px var(--mono);color:var(--green)">🎉 You are live.</p>
+  </div>
+</section>
+
+<!-- 20 UPDATE -->
+<section class="slide" data-title="Updating your site" data-kicker="Part 2 · Updates">
+  <i class="sq" style="--x:15;--y:0;--c:var(--purple)"></i><i class="sq" style="--x:0;--y:8;--c:var(--purple)"></i>
+  <div class="body" style="--acc:var(--purple)">
+    <h2>Changed something?</h2>
+    <div class="grid g2" style="flex:1;min-height:0">
+      <div class="card"><h3>In the console</h3>
+        <ul class="clean" style="--acc:var(--purple);gap:12px">
+          <li style="font-size:27px">Upload the changed files to S3 again</li>
+          <li style="font-size:27px">CloudFront → your distribution → <b>Invalidations</b> → <b>Create</b> → path <code class="hl">/*</code></li>
+          <li style="font-size:27px">Refresh after a minute</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column"><div class="code"><button class="copy" data-copy="cli">Copy</button><pre id="cli"><span class="c-c"># Or with the AWS CLI</span>
+aws s3 sync ./site \
+  s3://YOUR-BUCKET-NAME --delete
+
+aws cloudfront create-invalidation \
+  --distribution-id DISTRIBUTION-ID \
+  --paths "/*"</pre></div></div>
+    </div>
+    <p class="mute" style="margin-top:24px;font-size:26px">Why? CloudFront caches files at the edge. An invalidation tells it to fetch the new version.</p>
+  </div>
+</section>
+
+<!-- 21 HANDS-ON 2 -->
+<section class="slide" data-title="Hands-on: deploy" data-kicker="Hands-on 2">
+  <i class="sq" style="--x:0;--y:0;--c:var(--orange)"></i><i class="sq w2" style="--x:13;--y:0;--c:var(--orange)"></i><i class="sq" style="--x:15;--y:8;--c:var(--orange)"></i>
+  <div class="body" style="--acc:var(--orange)">
+    <h2>Deploy time</h2>
+    <div class="row" style="align-items:flex-start;gap:80px">
+      <div style="flex:1">
+        <div class="checks" data-store="deploy">
+          <label><input type="checkbox"><span>Private S3 bucket created</span></label>
+          <label><input type="checkbox"><span>Files uploaded, index.html at the root</span></label>
+          <label><input type="checkbox"><span>CloudFront distribution with OAC</span></label>
+          <label><input type="checkbox"><span>Default root object = index.html</span></label>
+          <label><input type="checkbox"><span>https://….cloudfront.net loads your site</span></label>
+        </div>
+      </div>
+      <div class="timer" data-min="35" style="flex-direction:column;align-items:flex-start">
+        <output>35:00</output>
+        <div class="row" style="gap:12px"><button class="btn primary" data-t="go">Start</button><button class="btn" data-t="reset">Reset</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 TROUBLESHOOT -->
+<section class="slide" data-title="Troubleshooting" data-kicker="Part 2 · Help">
+  <i class="sq" style="--x:15;--y:0;--c:var(--pink)"></i><i class="sq" style="--x:0;--y:8;--c:var(--pink)"></i>
+  <div class="body" style="--acc:var(--pink);padding-top:44px">
+    <h2 style="margin-bottom:26px">Something broke?</h2>
+    <details name="tb"><summary>AccessDenied XML on the root URL</summary><p>Set Default root object to index.html. Check index.html is at the bucket root, not in a subfolder.</p></details>
+    <details name="tb"><summary>AccessDenied on every file</summary><p>The bucket policy is missing or has the wrong bucket name, account ID or distribution ID. Compare with Step 4.</p></details>
+    <details name="tb"><summary>Page loads, but no styles or images</summary><p>Paths are wrong. Use relative paths (styles.css, not /Users/.../styles.css). S3 is case-sensitive: Logo.png is not logo.png.</p></details>
+    <details name="tb"><summary>I still see the old version</summary><p>Create an invalidation for /* and hard refresh (Cmd/Ctrl + Shift + R).</p></details>
+    <details name="tb"><summary>Multi-page app: refresh on /projects gives 403</summary><p>CloudFront → Error pages → custom error response for 403 and 404 → /index.html with code 200.</p></details>
+  </div>
+</section>
+
+<!-- 23 COST -->
+<section class="slide" data-title="Cost and clean up" data-kicker="Part 2 · Cost">
+  <i class="sq" style="--x:0;--y:0;--c:var(--green)"></i><i class="sq" style="--x:15;--y:8;--c:var(--green)"></i>
+  <div class="body" style="--acc:var(--green)">
+    <h2>Cost and clean up</h2>
+    <div class="grid g2">
+      <div class="card" style="--acc:var(--green)"><h3>What it costs</h3><p>A small portfolio is a few MB and little traffic. That is cents per month, often $0 with the Free Tier or the CloudFront free plan.</p></div>
+      <div class="card" style="--acc:var(--orange)"><h3>Set a budget alert</h3><p>Billing → <b>Budgets</b> → Create budget → zero spend or $1 template. You get an email before it hurts.</p></div>
+      <div class="card" style="--acc:var(--blue)"><h3>Keep it</h3><p>It is your portfolio. Put the link on your CV and LinkedIn.</p></div>
+      <div class="card" style="--acc:var(--pink)"><h3>Or remove it</h3><p>Disable the distribution, wait, delete it. Then empty and delete the bucket.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 NEXT -->
+<section class="slide" data-title="Next steps" data-kicker="Level up">
+  <i class="sq" style="--x:15;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:0;--y:8;--c:var(--blue)"></i>
+  <div class="body">
+    <h2>Take it further</h2>
+    <div class="grid g2">
+      <div class="card"><p class="step">01</p><h3>Custom domain</h3><p>Route 53 domain + a free ACM certificate (request it in us-east-1) on CloudFront.</p></div>
+      <div class="card" style="--acc:var(--purple)"><p class="step">02</p><h3>Auto deploy</h3><p>Push to GitHub → GitHub Actions runs s3 sync and an invalidation.</p></div>
+      <div class="card" style="--acc:var(--orange)"><p class="step">03</p><h3>Contact form</h3><p>API Gateway + Lambda + Amazon SES. Your first serverless backend.</p></div>
+      <div class="card" style="--acc:var(--green)"><p class="step">04</p><h3>Infrastructure as code</h3><p>Rebuild today's setup with AWS CDK or CloudFormation in one command.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 SHOW & TELL -->
+<section class="slide" data-title="Show and tell">
+  <i class="sq" style="--x:0;--y:0;--c:var(--pink)"></i>
+  <i class="sq" style="--x:12;--y:2;--c:var(--purple)"></i><i class="sq" style="--x:13;--y:3;--c:var(--orange)"></i><i class="sq" style="--x:14;--y:2;--c:var(--blue)"></i>
+  <i class="sq" style="--x:15;--y:8;--c:var(--green)"></i>
+  <div style="position:absolute;left:150px;top:330px">
+    <h1>Show and tell</h1>
+    <p class="lead" style="margin-top:40px">Drop your CloudFront URL in the chat.<br>Two volunteers present in 2 minutes each.</p>
+  </div>
+</section>
+
+<!-- 26 THANK YOU -->
+<section class="slide" data-title="Thank you" data-kicker="Thank you">
+  <i class="sq" style="--x:0;--y:0;--c:var(--blue)"></i><i class="sq" style="--x:15;--y:8;--c:var(--blue)"></i>
+  <div class="body" style="flex-direction:row;align-items:center;gap:80px">
+    <div style="flex:1">
+      <h2 style="font-size:84px">Thank you!<br><span class="hl">Let's build.</span></h2>
+      <p class="lead">AWS Student Builder Group<br>at University of Amsterdam</p>
+      <p style="margin-top:36px;font:600 28px var(--mono)">Muhammad Sumon Molla Selim</p>
+    </div>
+    <div class="row" style="gap:48px">
+      <div style="text-align:center"><div class="qr" data-qr="https://mol.la/sbguva01"></div><p style="font:700 26px var(--mono);margin-top:18px">MOL.LA/SBGUVA01</p><p class="mute" style="font-size:22px">Join the group</p></div>
+      <div style="text-align:center"><div class="qr" data-qr="https://mol.la/awsbc"></div><p style="font:700 26px var(--mono);margin-top:18px">MOL.LA/AWSBC</p><p class="mute" style="font-size:22px">Verify student status:<br>Skill Builder subscription</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="bar" id="bar"></div>
+<nav class="nav" aria-label="Slide navigation">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <button id="menuBtn" aria-label="All slides">☰</button>
+  <button id="fsBtn" aria-label="Fullscreen">⛶</button>
+  <button id="next" aria-label="Next slide">→</button>
+</nav>
+<div class="menu" id="menu" role="dialog" aria-label="All slides"><ol id="menuList"></ol><p>← → navigate · G menu · F fullscreen · Esc close</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// 'dev' until build.sh stamps a release version into it
+const VERSION = 'dev';
+const deck = document.getElementById('deck');
+const slides = [...deck.querySelectorAll('.slide')];
+const menu = document.getElementById('menu');
+const N = slides.length;
+let cur = 0;
+
+// header + footer like the template, on every slide
+slides.forEach((s, k) => s.insertAdjacentHTML('beforeend',
+  `<div class="hd"><span class="logo" role="img" aria-label="AWS"></span><span class="kicker">${s.dataset.kicker || ''}</span></div>
+   <div class="ft"><span class="org">AWS Student Builder Group · University of Amsterdam</span><span class="ver">${VERSION}</span><span class="num">${String(k + 1).padStart(2, '0')} / ${N}</span></div>`));
+
+document.getElementById('menuList').innerHTML =
+  slides.map((s, k) => `<li><a href="#${k + 1}">${s.dataset.title}</a></li>`).join('');
+
+function fit() { deck.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080)); }
+function go(n) {
+  cur = Math.max(0, Math.min(N - 1, n));
+  slides.forEach((s, k) => { s.classList.toggle('active', k === cur); s.inert = k !== cur; });
+  document.getElementById('bar').style.width = (cur / (N - 1) * 100) + '%';
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+function fromHash() { go((parseInt(location.hash.slice(1), 10) || 1) - 1); }
+function toggleMenu(open = !menu.classList.contains('open')) {
+  menu.classList.toggle('open', open);
+  if (open) menu.querySelectorAll('a')[cur].focus();
+}
+function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+addEventListener('resize', fit);
+addEventListener('hashchange', () => { fromHash(); toggleMenu(false); });
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.matches('input, textarea, select')) { if (e.key === 'Escape') t.blur(); return; }
+  if (e.key === 'Escape') return toggleMenu(false);
+  if (e.key === 'g' || e.key === 'o') return toggleMenu();
+  if (e.key === 'f') return fullscreen();
+  if (menu.classList.contains('open')) return;
+  if (e.key === ' ' && t.matches('button, summary, label, input')) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(N - 1);
+});
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('next').onclick = () => go(cur + 1);
+document.getElementById('menuBtn').onclick = () => toggleMenu();
+document.getElementById('fsBtn').onclick = fullscreen;
+menu.addEventListener('click', e => { if (e.target === menu) toggleMenu(false); });
+
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+});
+
+// copy buttons (execCommand fallback for file:// in some browsers)
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const ta = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  await copyText(document.getElementById(b.dataset.copy).innerText);
+  b.textContent = 'Copied'; b.classList.add('ok');
+  setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1500);
+});
+
+// tabs
+document.querySelectorAll('[role=tablist]').forEach(list => list.addEventListener('click', e => {
+  const btn = e.target.closest('[role=tab]');
+  if (!btn) return;
+  list.querySelectorAll('[role=tab]').forEach(b => {
+    b.setAttribute('aria-selected', b === btn);
+    document.getElementById(b.getAttribute('aria-controls')).hidden = b !== btn;
+  });
+}));
+
+// checklists remember progress per viewer
+document.querySelectorAll('.checks[data-store]').forEach(box => {
+  const key = 'ws-' + box.dataset.store, inputs = [...box.querySelectorAll('input')];
+  try { (JSON.parse(localStorage.getItem(key)) || []).forEach((v, k) => { if (inputs[k]) inputs[k].checked = v; }); } catch {}
+  box.addEventListener('change', () => { try { localStorage.setItem(key, JSON.stringify(inputs.map(i => i.checked))); } catch {} });
+});
+
+// countdown timers
+document.querySelectorAll('.timer').forEach(el => {
+  const out = el.querySelector('output'), goBtn = el.querySelector('[data-t=go]');
+  const total = el.dataset.min * 60;
+  let left = total, id = null;
+  const show = () => { out.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; out.classList.toggle('done', left === 0); };
+  const stop = () => { clearInterval(id); id = null; goBtn.textContent = left ? 'Start' : 'Done'; };
+  goBtn.onclick = () => {
+    if (id) return stop();
+    if (!left) return;
+    goBtn.textContent = 'Pause';
+    id = setInterval(() => { left--; show(); if (!left) stop(); }, 1000);
+  };
+  el.querySelector('[data-t=reset]').onclick = () => { stop(); left = total; goBtn.textContent = 'Start'; show(); };
+});
+
+// prompt builder
+const pb = document.getElementById('pb'), pbout = document.getElementById('pbout');
+function buildPrompt() {
+  const f = Object.fromEntries(new FormData(pb));
+  const v = (k) => f[k].trim() || pb.elements[k].placeholder;
+  const projects = v('projects').split('\n').filter(Boolean).map(p => `- ${p.trim()}`).join('\n');
+  pbout.textContent =
+`You are a senior front-end developer and web designer.
+
+Build a one-page personal portfolio website for me.
+
+## About me
+Name: ${v('name')}
+Role: ${v('role')}
+Skills: ${v('skills')}
+Projects:
+${projects}
+Links: ${v('links')}
+
+## Requirements
+- Plain HTML, CSS and vanilla JavaScript. No frameworks, no npm, no build step.
+- Files: index.html, styles.css, script.js and an assets/ folder. index.html in the project root. Relative paths only.
+- Sections: hero, about, skills, projects (cards with links), contact, footer.
+- Contact is a mailto link. No forms that need a server.
+- Responsive from 360px to 1440px, mobile first.
+- Accessible: semantic HTML, alt text, visible keyboard focus, WCAG AA contrast.
+- Style: ${f.vibe}. One accent color.
+- Use only the content above. Do not invent facts about me.
+
+## Output
+Create the files in this workspace, then list them and tell me how to preview the site.`;
+}
+pb.addEventListener('input', buildPrompt);
+buildPrompt();
+
+// QR codes (links stay readable if the CDN is offline)
+if (window.QRCode) document.querySelectorAll('[data-qr]').forEach(el =>
+  new QRCode(el, { text: el.dataset.qr, width: +el.dataset.size || 230, height: +el.dataset.size || 230, colorDark: '#161D26', colorLight: '#FFFFFF' }));
+else document.querySelectorAll('.qr').forEach(el => el.remove());
+
+fit();
+fromHash();
+</script>
+</body>
+</html>
