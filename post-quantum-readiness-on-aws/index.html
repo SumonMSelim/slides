@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Quantum Readiness on AWS: Where Do We Start?</title>
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="field"></canvas>
+
+<div id="hud">
+  <div class="logo"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="#176b47" stroke-width="2"/><rect x="1" y="8" width="14" height="10" rx="2" fill="#176b47"/><rect x="7" y="11" width="2" height="4" fill="#fff"/></svg>pq-readiness</div>
+  <span class="sep"></span><span>aws-community-day.bd</span>
+  <span class="sep"></span><span>Sat 12 Dec 2026</span>
+  <span class="sep"></span><span>Section <b id="hud-sec">intro</b></span>
+  <span class="grow"></span>
+  <span>Status</span><span id="hud-status" class="chip amber">classical</span>
+  <div id="segs"></div>
+</div>
+
+<div id="slides">
+
+<!-- ================= INTRO ================= -->
+<section class="slide" data-status="classical">
+  <div class="kick">AWS Community Day Bangladesh 2026 · 12 Dec · IUB, Dhaka</div>
+  <h1 style="font-size:64px"><span class="decrypt" data-dur="1400">Post-Quantum Readiness on AWS:</span><br><em class="decrypt" data-dur="1800">Where do we start?</em></h1>
+  <p class="muted sm">Muhammad Sumon Molla Selim · Member of Technical Staff, Upmo AI</p>
+  <div class="row" style="align-items:center;margin-top:6px">
+    <div class="term" style="flex:2.4">
+      <div class="bar"><i></i><i></i><i></i><span class="t">~/aws-community-day · zsh</span></div>
+      <div class="body"><span class="ln cmd" data-step="0"><span class="p">$</span> openssl s_client -groups X25519MLKEM768 \</span><span class="ln cmd" data-step="0">    -connect kms.ap-southeast-1.amazonaws.com:443</span><span class="ln" data-step="0">Protocol version: TLSv1.3</span><span class="ln" data-step="0">Negotiated TLS1.3 group: <span class="v">X25519MLKEM768</span></span></div>
+    </div>
+    <div class="col center" style="flex:1">
+      <svg class="envelope" viewBox="0 0 180 112" aria-label="A sealed envelope"><rect x="2" y="2" width="176" height="108" rx="8" fill="#fff" stroke="#15181c" stroke-width="2"/><path d="M2 10 L90 66 L178 10" fill="none" stroke="#15181c" stroke-width="2"/><circle cx="90" cy="66" r="14" fill="#c98a1a"/></svg>
+      <span class="chip amber">sealed 2026 · opened 20??</span>
+    </div>
+  </div>
+  <p class="kbd" style="margin-top:4px"><b>→</b> next · <b>←</b> back · <b>N</b> notes · <b>P</b> presenter · <b>O</b> overview · <b>F</b> fullscreen</p>
+  <aside class="notes">Welcome. Keep an eye on this envelope. It's a message sealed today, in 2026. This talk is about one question: who opens it, and when? The terminal is real: KMS in Singapore already speaks post-quantum.</aside>
+</section>
+
+<section class="slide">
+  <div class="term" style="max-width:960px">
+    <div class="bar"><i></i><i></i><i></i><span class="t">whoami</span></div>
+    <div class="body" style="font-size:21px"><span class="ln cmd" data-step="0"><span class="p">$</span> cat name.txt</span><span class="ln h" data-step="0">Muhammad Sumon Molla Selim</span><span class="ln cmd" data-step="0"><span class="p">$</span> cat role.txt</span><span class="ln" data-step="0">Member of Technical Staff, Upmo AI</span><span class="ln cmd" data-step="0"><span class="p">$</span> cat education.txt</span><span class="ln" data-step="0">MSc in Security &amp; Network Engineering, University of Amsterdam</span><span class="ln cmd" data-step="0"><span class="p">$</span> cat community.txt</span><span class="ln" data-step="0">AWS Community Builder &amp; SBGL, HashiCorp User Group Organizer</span><span class="ln cmd" data-step="0"><span class="p">$</span> cat certs.txt</span><span class="ln" data-step="0">5x AWS, GCP-PCA, Terraform</span><span class="ln cmd" data-step="0"><span class="p">$</span> ./building</span><span class="ln v" data-step="0">Upmo AI, a control room for your always-on AI workforce.</span><span class="ln v" data-step="0">Zero trust is built into its core.</span></div>
+  </div>
+  <aside class="notes">I'm Sumon. Security and networking background, MSc from the University of Amsterdam, and today I build Upmo AI, where zero trust is the core. That's why this topic keeps me up at night.</aside>
+</section>
+
+<section class="slide">
+  <div class="kick red">incoming · last 10 days</div>
+  <h2>Ten days ago, everyone said <em class="decrypt">hurry up.</em></h2>
+  <div class="col" style="gap:12px">
+    <div class="alert" data-step="1" data-fx="left"><span class="when">2 Dec · NSA · CISA · ONCD</span><div><p>"it is incumbent upon industry and the government to work together to <b>expeditiously upgrade</b> our digital infrastructure"</p><p class="xs muted">Same statement: no "immediate and widespread threat" today.</p></div></div>
+    <div class="alert" data-step="2" data-fx="left"><span class="when">2 Dec · industry</span><div><p style="margin-bottom:8px">"We strongly support ... to <b>accelerate the migration as soon as possible</b>"</p><div class="stagger" style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip gray">Amazon</span><span class="chip gray">Anthropic</span><span class="chip gray">Apple</span><span class="chip gray">Cloudflare</span><span class="chip gray">Google</span><span class="chip gray">Meta</span><span class="chip gray">Microsoft</span><span class="chip gray">OpenAI</span><span class="chip gray">Oracle</span></div></div></div>
+    <div class="alert" data-step="3" data-fx="left" style="border-left-color:var(--bad)"><span class="when">5 Dec · Anthropic &amp; OpenAI</span><div><p>Found weaknesses in some of today's cryptography that "<b>have always existed</b>". NIST post-quantum standards not affected. Own migration moved to <b>first half of 2027</b>.</p></div></div>
+  </div>
+  <aside class="notes">On 2 December, the NSA, CISA and the National Cyber Director said AI companies found weaknesses in some cryptography in use today. No immediate and widespread threat, but upgrade, expeditiously. (click) The same day, nine companies that compete on everything, including Amazon, Google, Apple and Microsoft, said: we agree, move now. (click) Three days later, Anthropic and OpenAI said the weaknesses have always existed in the math, NIST's new standards are not affected, and they moved their own migration to the first half of 2027. Watch what people do, not only what they say.
+EXAMPLE: When competitors agree on a deadline, it's like rival airlines agreeing to ground the same plane model. You pay attention.</aside>
+</section>
+
+<section class="slide center">
+  <h2>Raise your hand if you <em>encrypted something</em> today.</h2>
+  <p class="muted">Opened a website? Called an AWS API? Sent a WhatsApp?</p>
+  <p class="big" data-step="1" data-fx="scale" style="margin-top:18px">Then this talk is about <em>all of you.</em></p>
+  <aside class="notes">Raise your hand if you encrypted something today. (wait) Opened a website? Called an AWS API? Sent a WhatsApp? Then you all did. (click) Encryption is invisible. That's exactly why the migration is hard.</aside>
+</section>
+
+<section class="slide">
+  <div class="kick">the plan · 8 steps</div>
+  <h2>From <em>the lock</em> to <em>you.</em></h2>
+  <div class="ladder stagger" data-now="0"></div>
+  <p class="muted sm">01–04: understand it, no math degree needed. 05–08: do it on AWS, starting Monday.</p>
+  <aside class="notes">Two halves. Steps one to four: what this is, in plain words, no math degree needed. Steps five to eight: what to do on AWS, starting Monday.</aside>
+</section>
+
+<!-- ================= 01 THE LOCK ================= -->
+<section class="slide" data-sec="1">
+  <div class="kick">section 01 / 08</div>
+  <h1 class="decrypt">The lock</h1>
+  <p class="muted">How today's encryption works, without the math.</p>
+  <div class="ladder" data-now="1"></div>
+  <aside class="notes">First, the lock. How encryption works today, without the math.</aside>
+</section>
+
+<section class="slide" data-sec="1">
+  <h2>We use <em>two kinds</em> of locks.</h2>
+  <div class="row">
+    <div class="card" data-step="0"><span class="chip gray">symmetric · AES</span><h3>The safe</h3><p>One key locks it. The <em>same key</em> opens it.</p><p class="sm muted">Fast, great for lots of data. But how do two strangers share that key?</p></div>
+    <div class="card" data-step="1"><span class="chip gray">public key · RSA, ECC</span><h3>The open padlock</h3><p>I hand out open padlocks. <em>Anyone</em> can snap one shut.</p><p class="sm muted">Only I have the key that opens it. That solves the sharing problem.</p></div>
+  </div>
+  <p data-step="2" class="sm">Real life uses both: the <b>padlock</b> to agree on a key, then the <b>safe</b> for the data.</p>
+  <aside class="notes">The safe: one key locks it, the same key opens it. That's AES, symmetric encryption, fast and great for big data. But how do two strangers, my laptop and AWS, share that key without ever meeting? (click) That's the open padlock. I hand out open padlocks, anyone can snap one shut, only I can open it. That's public key crypto: RSA and elliptic curves. (click) Real life uses both: the padlock to agree on a key, the safe for the data.
+EXAMPLE: bKash or a bank app: your phone has never met the bank's server, yet within milliseconds they share a secret. That's the padlock at work.</aside>
+</section>
+
+<section class="slide" data-sec="1" data-steps="3">
+  <h2>Two strangers agree on a secret, <em>in public.</em></h2>
+  <div class="paint">
+    <div class="who" style="left:150px">Your laptop</div><div class="who" style="left:560px">Public network</div><div class="who" style="left:970px">AWS KMS</div>
+    <div class="wire"></div>
+    <div class="blob" style="left:525px;top:50px;background:#f2cc60"></div><div class="lbl" style="left:560px;top:126px">public yellow</div>
+    <div class="blob" style="left:115px;top:50px;background:#e5534b"></div><div class="lbl" style="left:150px;top:126px">my secret</div>
+    <div class="blob" style="left:935px;top:50px;background:#3b82c4"></div><div class="lbl" style="left:970px;top:126px">its secret</div>
+    <div class="blob mixA"></div><div class="blob mixB"></div>
+    <div class="lbl eve" style="left:560px;top:232px">eavesdropper sees only <b style="color:#ee8a4a">orange</b> + <b style="color:#4fa37a">teal</b></div>
+    <div class="blob endA"></div><div class="blob endB"></div>
+    <div class="lbl endl" style="left:150px;top:316px"><b>same brown</b></div><div class="lbl endl" style="left:970px;top:316px"><b>same brown</b></div>
+  </div>
+  <p data-step="3" class="sm">Mixing paint is easy. <em>Un-mixing it</em> is practically impossible. That one-way trick is the whole game.</p>
+  <aside class="notes">Everyone knows yellow. I keep red secret, AWS keeps blue secret. (click) We each mix. (click) We swap the mixes in public. Someone listening sees orange and teal. (click) Now I add my red to AWS's teal, AWS adds its blue to my orange. We both get the same brown, and the listener can't, because un-mixing paint is practically impossible. That brown is the session key.</aside>
+</section>
+
+<section class="slide" data-sec="1">
+  <h2>Cryptography does <em>two jobs.</em></h2>
+  <div class="row">
+    <div class="card g" data-step="0"><span class="chip">job 1 · key exchange</span><h3>Keep secrets</h3><p>Nobody can read what we send.</p><p class="sm muted">TLS key exchange, wrapping data keys</p></div>
+    <div class="card" data-step="1"><span class="chip gray">job 2 · signatures</span><h3>Prove who you are</h3><p>This really is kms.amazonaws.com. This update really came from the vendor.</p><p class="sm muted">certificates, code signing, JWTs, SSH keys</p></div>
+  </div>
+  <p data-step="2" class="sm muted">Keep these two apart. They break differently, and we fix them in a different order.</p>
+  <aside class="notes">Job one: keep secrets, so nobody reads what we send. (click) Job two: prove who you are, so you know you're really talking to kms.amazonaws.com and the software update really came from the vendor. (click) Remember these two jobs. They break differently and we fix them in a different order. This comes back in section 03 and in the AWS half.
+EXAMPLE: A sealed envelope (secret) versus a signature on a cheque (identity). Different problems.</aside>
+</section>
+
+<section class="slide" data-sec="1" data-scene="factor" data-steps="3">
+  <h2>Multiply: <em>easy.</em> Split back: <em class="red">hopeless.</em></h2>
+  <div data-step="1" class="col" style="gap:8px">
+    <p class="sm fpq"><span class="mono" id="f-p">p = generating a 1024-bit prime…</span></p>
+    <p class="sm fpq"><span class="mono" id="f-q">q = …</span></p>
+    <div class="bignum" id="f-n">p × q = …</div>
+    <p class="sm">Your laptop multiplied them in <b class="mono green" id="f-t">…</b>. That 617-digit number is an <b>RSA-2048</b> key.</p>
+  </div>
+  <table class="race" data-step="2" style="margin-top:4px">
+    <thead><tr><th>digits</th><th>number to split</th><th>tries</th><th style="text-align:right">time · live, this laptop</th></tr></thead>
+    <tbody id="f-race"></tbody>
+  </table>
+  <aside class="notes">Under the padlock is a one-way math trick. (click) My laptop just made two real 309-digit primes and multiplied them in under a microsecond. That 617-digit number is the size of an RSA-2048 key. (click) Now go backwards. Split small numbers by trying divisors. 2 digits: instant. 16 digits: already tens of milliseconds and millions of tries. (click) Keep going: 40 digits, thousands of years. RSA-2048: ten to the power 291 years. The universe is 14 billion years old. Hold on to this: a quantum computer attacks exactly this one-way trick.
+EXAMPLE: Multiplying is scrambling an egg. Splitting is un-scrambling it.</aside>
+</section>
+
+<!-- ================= 02 THE MACHINE ================= -->
+<section class="slide" data-sec="2">
+  <div class="kick">section 02 / 08</div>
+  <h1 class="decrypt">The machine</h1>
+  <p class="muted">What a quantum computer is, and is not.</p>
+  <div class="ladder" data-now="2"></div>
+  <aside class="notes">Now the machine that breaks it.</aside>
+</section>
+
+<section class="slide" data-sec="2">
+  <div class="row">
+    <div class="card r" data-step="0"><span class="chip red">myth</span><h3 style="font-size:32px">"A super-fast computer that tries every password at once."</h3></div>
+    <div class="card g" data-step="1"><span class="chip">reality</span><h3 style="font-size:32px">A special machine that is great at <em>a few</em> puzzles.</h3><p>One of those puzzles is the one under our padlocks.</p></div>
+  </div>
+  <aside class="notes">Myth: a super-fast computer that tries every password at once. (click) Reality: a special machine that is great at a few puzzles. It won't run Excel faster. The bad luck: one of those few puzzles is the math under RSA and elliptic curves, our padlocks.
+EXAMPLE: A Formula 1 car is amazing on a race track and useless in Dhaka traffic. Special tool, special job.</aside>
+</section>
+
+<section class="slide" data-sec="2" data-scene="shor" data-steps="2">
+  <h2>It doesn't try every answer. It makes the wrong ones <em>cancel out.</em></h2>
+  <canvas class="fill" id="shor-cv" width="2240" height="560" style="height:280px"></canvas>
+  <p class="sm" data-step="2"><span class="mono">7<sup>x</sup> mod 15</span> repeats every <b class="green">4</b> → <span class="mono">gcd(7²−1, 15) = <b>3</b>, gcd(7²+1, 15) = <b>5</b></span> → <b>15 = 3 × 5</b>. Same trick, scaled up, splits RSA-2048.</p>
+  <aside class="notes">This is Shor's algorithm, from 1994, in plain words. Qubits behave like waves. Every possible answer is a wave. (click) The machine is set up so wrong answers cancel each other and one rhythm gets louder. (click) Here's that rhythm on a tiny number. 7 to the power x, divided by 15, the remainders go 1, 7, 4, 13, then repeat. Every 4 steps. With that 4, a simple calculation gives 3 and 5, the factors of 15. Same trick, scaled up, splits RSA-2048.
+EXAMPLE: Noise-cancelling headphones: sound waves that cancel. Shor does that with wrong answers, so only the right beat remains.</aside>
+</section>
+
+<section class="slide" data-sec="2" data-status="broken" data-steps="3">
+  <h2>What breaks, and what is <em>fine.</em></h2>
+  <div class="locks">
+    <div class="lock q"><svg width="54" height="64" viewBox="0 0 54 64"><path class="shackle" d="M12 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="#15181c" stroke-width="6"/><rect class="body-l" x="3" y="28" width="48" height="34" rx="6" fill="#c98a1a"/></svg><div class="name">RSA</div><div class="use">key exchange, signatures</div><div class="verdict"><span class="chip red">broken by Shor</span></div></div>
+    <div class="lock q"><svg width="54" height="64" viewBox="0 0 54 64"><path class="shackle" d="M12 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="#15181c" stroke-width="6"/><rect class="body-l" x="3" y="28" width="48" height="34" rx="6" fill="#c98a1a"/></svg><div class="name">ECDH · X25519</div><div class="use">TLS key exchange</div><div class="verdict"><span class="chip red">broken by Shor</span></div></div>
+    <div class="lock q"><svg width="54" height="64" viewBox="0 0 54 64"><path class="shackle" d="M12 28V18a15 15 0 0 1 30 0v10" fill="none" stroke="#15181c" stroke-width="6"/><rect class="body-l" x="3" y="28" width="48" height="34" rx="6" fill="#c98a1a"/></svg><div class="name">ECDSA · Ed25519</div><div class="use">certificates, signing</div><div class="verdict"><span class="chip red">broken by Shor</span></div></div>
+    <div class="lock s"><svg width="54" height="64" viewBox="0 0 54 64"><rect x="3" y="10" width="48" height="52" rx="6" fill="#176b47"/><circle cx="27" cy="36" r="10" fill="none" stroke="#fff" stroke-width="4"/></svg><div class="name">AES-256 · SHA-256</div><div class="use">the safe, hashing</div><div class="verdict"><span class="chip">fine · Grover only halves it</span></div></div>
+  </div>
+  <p data-step="3" class="big" style="font-size:40px">The safe is fine. The <em>courier who hands over the key</em> is the problem.</p>
+  <aside class="notes">(click) Everything public key breaks: RSA, elliptic curve key exchange, signatures. (click) Symmetric crypto survives. Grover's algorithm only gives a square-root speed-up, so AES-256 keeps about 128-bit strength. Your KMS symmetric keys are AES-256, they're fine. (click) So remember this line: the safe is fine. The courier who hands over the key is the problem.
+EXAMPLE: Your bank vault is solid. But if the guard who carries the vault key can be bribed later, the vault doesn't help.</aside>
+</section>
+
+<section class="slide" data-sec="2">
+  <h2>So, when? <em>Nobody knows the date.</em></h2>
+  <div class="row">
+    <div class="card"><span class="chip gray">qubits to break RSA-2048</span>
+      <p class="mono" style="margin-top:12px;font-size:20px"><span class="muted">2019 estimate</span><br><b style="font-size:40px">20,000,000</b></p>
+      <p class="mono" data-step="1" style="font-size:20px"><span class="muted">2025 estimate</span><br><b style="font-size:40px;color:var(--brand)">&lt; <span class="count" data-from="20000000" data-to="1000000" data-dur="1800">1,000,000</span></b> <span class="sm muted">in &lt; 1 week</span></p>
+      <p class="xs muted">Gidney 2019 &amp; 2025 (arXiv:2505.15917), noisy physical qubits</p></div>
+    <div class="card" data-step="2"><span class="chip gray">26 experts · GRI, Mar 2026</span>
+      <p style="margin-top:14px">Within 10 years</p><div class="mbar"><div style="left:0;width:49%;background:var(--warn-dot)">28–49% "quite possible"</div></div>
+      <p style="margin-top:10px">Within 15 years</p><div class="mbar"><div style="left:0;width:70%;background:var(--bad)">51–70% "likely"</div></div>
+      <p class="xs muted" style="margin-top:8px">Global Risk Institute, Quantum Threat Timeline Report 2025</p></div>
+  </div>
+  <aside class="notes">In 2019, breaking RSA-2048 was estimated to need 20 million qubits. (click) In 2025, the same Google researcher showed it can be done with under a million, in under a week. About twenty times cheaper in six years. (click) And experts surveyed by the Global Risk Institute say a real machine within 10 years is quite possible, within 15 years likely. Nobody can give you a date. So we plan for risk, not for a date.
+EXAMPLE: An earthquake zone: nobody knows the day, but the building codes are written now.</aside>
+</section>
+
+<!-- ================= 03 THE TAPE RECORDER ================= -->
+<section class="slide" data-sec="3" data-status="harvesting">
+  <div class="kick red">section 03 / 08</div>
+  <h1 class="decrypt">The tape recorder</h1>
+  <p class="muted">Why a machine that doesn't exist yet is your problem today.</p>
+  <div class="ladder" data-now="3"></div>
+  <aside class="notes">So if the machine doesn't exist yet, why care today? Because of the tape recorder.</aside>
+</section>
+
+<section class="slide" data-sec="3" data-scene="harvest" data-steps="3">
+  <h2>Harvest now. <em class="red">Decrypt later.</em></h2>
+  <div class="harvest">
+    <div class="node" style="left:20px">💻 your app</div>
+    <div class="node" style="right:20px">☁ AWS KMS</div>
+    <div class="pipe"></div>
+    <div class="pkt"></div><div class="pkt" style="animation-delay:-.6s"></div><div class="pkt" style="animation-delay:-1.2s"></div><div class="pkt" style="animation-delay:-1.8s"></div>
+    <div class="tap" data-step="1" data-fx="none"></div><div class="tapl" data-step="1">tap · copies everything</div>
+    <div class="vault" data-step="1">
+      <div class="hd"><span>stored-copies.tape</span><span>harvested <b id="harv-n" style="color:#fff">0 GB</b></span></div>
+      <div class="decrypt" data-step="3" data-dur="1400">GetSecretValue → db_password = "s3cr3t-prod-2026"</div>
+      <div class="decrypt" data-step="3" data-dur="1700">GenerateDataKey → plaintext key for s3://patients/</div>
+      <div class="decrypt" data-step="3" data-dur="2000">POST /payments → card holder, amount, account</div>
+    </div>
+    <div class="year" data-step="2"><span class="mono xs muted">year</span><b class="count" data-raw="1" data-from="2026" data-to="2035" data-dur="2200">2035</b><span class="chip red">quantum computer online</span></div>
+  </div>
+  <p class="xs muted" data-step="1">NSA, Dec 2026: adversaries are "already collecting encrypted information to decrypt once the capabilities become available."</p>
+  <aside class="notes">Your app talks to AWS, encrypted. (click) Someone taps the wire and keeps a copy. Storage is cheap. They can't read it today, and they don't need to. (click) Years pass. (click) The machine arrives, and everything on that tape opens. The NSA says this collection is already happening. That's why a future machine is a today problem.
+EXAMPLE: Recording a phone call in a language you don't understand yet, and keeping the tape until you learn it.
+WEB EXAMPLE: A patient uploads a medical report to a clinic website: name, NID, date of birth, diagnosis, the PDF. Someone on the Wi-Fi or ISP records it. Today it's noise. In 2035, if the site used X25519 only, a quantum computer rebuilds the house key and the whole upload opens. With X25519MLKEM768, it stays noise. The clinic's database is fine (AES). The upload is the weak point. OTPs and session cookies are worthless by then; NID, medical history and reused passwords are not.</aside>
+</section>
+
+<section class="slide" data-sec="3" data-scene="mosca">
+  <h2>Your secrets have a <em>shelf life.</em></h2>
+  <div class="mosca interactive">
+    <label>X · stay secret for <b id="mx-v">10</b> yrs<span>how long the data must stay private</span></label><input type="range" id="mx" min="0" max="30" value="10">
+    <label>Y · migrate in <b id="my-v">5</b> yrs<span>how long your migration takes</span></label><input type="range" id="my" min="0" max="15" value="5">
+    <label>Z · quantum in <b id="mz-v">12</b> yrs<span>nobody knows, you guess</span></label><input type="range" id="mz" min="3" max="30" value="12">
+  </div>
+  <div class="mbar" style="height:54px" id="m-bar"><div id="m-x" style="background:var(--warn-dot)">X</div><div id="m-y" style="background:var(--ink2)">Y</div><div id="m-exp" style="background:repeating-linear-gradient(45deg,#b42318 0 8px,#d1453a 8px 16px)"></div><div id="m-z" style="width:3px;padding:0;background:var(--brand);border-radius:0"></div></div>
+  <p class="verdict-big" id="m-verdict">…</p>
+  <aside class="notes">This is Mosca's rule. Three numbers. X: how long must your data stay secret? Y: how long will your migration take? Z: when does the quantum computer arrive? Nobody knows Z, so let's guess. If X plus Y is bigger than Z, the red part is data recorded today that will be readable while it still matters. You can't control Z. You can control Y. (Ask the room: "Anyone in health or banking, how many years?" Drag X. "How long would your migration take?" Drag Y.)
+EXAMPLE: Milk that must last 10 days, a shop that needs 5 days to restock, and a fridge that breaks in 12. You're short by 3 days.</aside>
+</section>
+
+<section class="slide" data-sec="3">
+  <h2>What in <em>your</em> system has the longest shelf life?</h2>
+  <div class="stagger" style="display:flex;flex-wrap:wrap;gap:12px" data-step="0">
+    <span class="chip red" style="font-size:18px;padding:8px 14px">health records · 50+ yrs</span><span class="chip red" style="font-size:18px;padding:8px 14px">national ID data</span><span class="chip amber" style="font-size:18px;padding:8px 14px">contracts · 10+ yrs</span><span class="chip amber" style="font-size:18px;padding:8px 14px">customer PII</span><span class="chip amber" style="font-size:18px;padding:8px 14px">source code &amp; IP</span><span class="chip amber" style="font-size:18px;padding:8px 14px">long-lived credentials</span><span class="chip" style="font-size:18px;padding:8px 14px">session cookie · 1 hr</span>
+  </div>
+  <p class="muted sm">A session cookie that expires in an hour? Low risk. A patient record? Very high.</p>
+  <aside class="notes">Quick question. What in your system has the longest shelf life? A session cookie that expires in an hour? Low risk. A patient record or national ID data? Decades.</aside>
+</section>
+
+<section class="slide" data-sec="3">
+  <h2>You can't forge <em>yesterday's</em> signature.</h2>
+  <div class="row">
+    <div class="card r" data-step="0"><span class="chip red">secrets</span><h3>Recordable today</h3><p>Broken in the future = exposed in the past.</p><p><b class="red">Fix first.</b></p></div>
+    <div class="card" data-step="1"><span class="chip gray">signatures</span><h3>Checked in real time</h3><p>A forger needs the machine at the moment of the attack.</p><p><b>Fix next.</b> Plan now, long-lived roots first.</p></div>
+  </div>
+  <aside class="notes">Secrets can be recorded today and broken later, so fix them first. (click) Signatures are checked in real time, when you connect. To fake a certificate, the attacker needs the quantum computer at that moment. So signatures come next. But plan now, because root CAs, firmware and code signing keys live for years. AWS follows the same order: ML-KEM key exchange first, ML-DSA signatures next.
+EXAMPLE: A forged signature on a cheque only matters when someone tries to cash it. A stolen letter can be read any time.</aside>
+</section>
+
+<!-- ================= 04 THE NEW LOCKS ================= -->
+<section class="slide" data-sec="4" data-status="planning">
+  <div class="kick">section 04 / 08</div>
+  <h1 class="decrypt">The new locks</h1>
+  <p class="muted">Post-quantum cryptography: new math, same jobs.</p>
+  <div class="ladder" data-now="4"></div>
+  <aside class="notes">Good news: the new locks already exist.</aside>
+</section>
+
+<section class="slide" data-sec="4">
+  <h2>August 2024: NIST publishes <em>the new locks.</em></h2>
+  <table>
+    <tr><th>standard</th><th>name</th><th>plain-word job</th><th>was called</th></tr>
+    <tr data-step="1"><td class="mono">FIPS 203</td><td class="mono green"><b>ML-KEM</b></td><td>the new padlock: agree on a secret key</td><td class="mono muted">Kyber</td></tr>
+    <tr data-step="2"><td class="mono">FIPS 204</td><td class="mono green"><b>ML-DSA</b></td><td>the new signature: prove who you are</td><td class="mono muted">Dilithium</td></tr>
+    <tr data-step="3"><td class="mono">FIPS 205</td><td class="mono green"><b>SLH-DSA</b></td><td>backup signature, built only on hashes</td><td class="mono muted">SPHINCS+</td></tr>
+  </table>
+  <p class="sm" data-step="3"><span class="chip">no quantum hardware needed</span> &nbsp;It's just new math. It runs on your laptop, phone and Lambda today.</p>
+  <aside class="notes">After an eight-year public competition, NIST published three standards in August 2024. (click) ML-KEM, the new padlock, for key exchange. (click) ML-DSA, the new signature. (click) SLH-DSA, a backup signature built only on hash functions. And the important part: this is just new math on normal computers. It runs on your laptop, your phone and your Lambda function today.</aside>
+</section>
+
+<section class="slide" data-sec="4" data-scene="lattice" data-steps="1">
+  <div class="row" style="align-items:center;gap:36px">
+    <div style="flex:1.15"><canvas class="fill interactive" id="lat-cv" width="1160" height="760" style="height:380px;cursor:crosshair"></canvas></div>
+    <div class="col" style="flex:1">
+      <div class="kick">try it · move your mouse</div>
+      <h2 style="font-size:42px">The new puzzle: find the <em>nearest point.</em></h2>
+      <p class="sm">A grid of points. A target <b class="red">slightly off</b> the grid. Which grid point is closest?</p>
+      <p class="sm">In 2 dimensions: <b class="green">easy.</b></p>
+      <p class="sm" data-step="1">In <b class="mono" style="font-size:30px"><span class="count" data-raw="1" data-from="2" data-to="768" data-dur="2600">768</span></b> dimensions, skewed grid: <b class="red">no known shortcut</b>, quantum or not.</p>
+    </div>
+  </div>
+  <aside class="notes">Here's the new puzzle. The M in ML-KEM and ML-DSA means module lattice. A grid of points, and a target slightly off the grid. Which grid point is closest? In two dimensions, easy, the computer finds it instantly. (click) Now make it 768 dimensions with a skewed grid. No known shortcut, for normal or quantum computers. Shor's rhythm trick doesn't apply. The secret key is a neat description of the grid that makes it easy for the owner.
+EXAMPLE: Finding the nearest bus stop on a city map is easy. Now imagine a city with 768 directions instead of north-south and east-west.</aside>
+</section>
+
+<section class="slide" data-sec="4" data-scene="keys" data-steps="3">
+  <h2>The price: <em>bigger keys.</em></h2>
+  <div class="row" style="align-items:flex-start">
+    <div class="col" style="flex:1" data-step="1"><span class="chip amber" id="k-xlabel">X25519 public key · 32 bytes · generated live</span><div class="hexwall x" id="k-x">…</div></div>
+    <div class="col" style="flex:2.1" data-step="2"><span class="chip">ML-KEM-768 public key · 1,184 bytes · to scale</span><div class="hexwall" id="k-m"></div></div>
+  </div>
+  <div data-step="3">
+    <div class="sizebar"><span>X25519 key</span><div class="b" style="background:var(--warn-dot)" data-w="32"></div><span>32 B</span></div>
+    <div class="sizebar"><span>ML-KEM-768 key</span><div class="b" style="background:var(--brand)" data-w="1184"></div><span>1,184 B</span></div>
+    <div class="sizebar"><span>ECDSA P-256 signature</span><div class="b" style="background:var(--warn-dot)" data-w="64"></div><span>64 B</span></div>
+    <div class="sizebar"><span>ML-DSA-65 signature</span><div class="b" style="background:var(--brand)" data-w="3309"></div><span>3,309 B</span></div>
+  </div>
+  <aside class="notes">(click) This is a real X25519 key, just made by this browser. 32 bytes. (click) This is how big an ML-KEM key is: 1,184 bytes. (click) Signatures jump even more, 64 bytes to over 3,000. Speed is fine, ML-KEM is about as fast as today's key exchange. Size is what you notice.</aside>
+</section>
+
+<section class="slide" data-sec="4" data-steps="3">
+  <h2>Bigger first message, meet <em class="amber">old firewalls.</em></h2>
+  <div class="wire2">
+    <div class="mtu" style="left:823px"><span>1 packet ≈ 1,460 B</span></div>
+    <div class="pk" id="ch1" style="left:20px;top:60px;width:330px;background:var(--warn-dot)"><span class="s0">ClientHello ≈ 600 B</span><span class="s1">ClientHello + X25519MLKEM768 key share ≈ 1,800 B</span></div>
+    <div class="pk" id="ch2" style="left:20px;top:130px;width:196px;background:var(--brand);opacity:0"><span class="s0">packet 2 ≈ 360 B</span><span class="s1">✕ packet 2 dropped</span></div>
+    <div class="pk" id="fw" style="left:900px;top:118px;width:160px;background:var(--ink);opacity:0">old middlebox</div>
+  </div>
+  <p class="sm" data-step="3"><span class="chip red">dropped</span> &nbsp;Proxies and DPI firewalls that expect one packet can drop the rest. The handshake hangs. <b>Test from every network.</b></p>
+  <aside class="notes">The first TLS message, the ClientHello, used to fit in one network packet. (click) Add the 1,216-byte hybrid key share and it's about 1,800 bytes. (click) That's two packets now. (click) Some old proxies and firewalls only look at the first packet, or drop the rest. The connection just hangs. AWS's own docs warn about this. Test from every network you run.
+EXAMPLE: An old mailroom that only accepts one-page letters and throws away page two.</aside>
+</section>
+
+<section class="slide" data-sec="4" data-status="hybrid" data-kx="X25519MLKEM768" data-steps="2">
+  <h2>Hybrid: wear a belt <em>and</em> braces.</h2>
+  <div class="hyb">
+    <div class="k kl"><span class="chip amber">proven, quantum-weak</span><b style="margin-top:10px">X25519</b></div>
+    <div class="op">+</div>
+    <div class="k kr"><span class="chip">quantum-safe, newer</span><b style="margin-top:10px">ML-KEM-768</b></div>
+    <div class="op opeq" data-step="2" data-fx="none">=</div>
+    <div class="k kres" data-step="2" data-fx="scale" style="border-color:var(--brand);background:var(--soft)"><span class="chip ink">attacker must break both</span><b style="margin-top:10px;color:var(--brand);font-size:24px">X25519MLKEM768</b></div>
+  </div>
+  <p class="sm" data-step="2">Look at the footer. From now on, this is the key exchange. You'll see it in <em>CloudTrail</em> in section 07.</p>
+  <aside class="notes">We don't throw away the old lock. (click) We use both and mix the results. If the new math has a hidden flaw, X25519 still protects you today. If a quantum computer arrives, ML-KEM protects you. (click) The name: X25519MLKEM768. It's what Chrome, Firefox, Cloudflare and AWS negotiate. Look at the footer, it just switched. You'll see this exact name in CloudTrail.
+EXAMPLE: Two locks on your gate from two different companies. A thief needs both keys.</aside>
+</section>
+
+<section class="slide center" data-sec="4">
+  <p class="big">Math keeps moving. Never bet on <em>one lock.</em></p>
+  <p class="muted" data-step="1">Build for <b class="green">crypto agility</b>: swap algorithms with config, not a rewrite.</p>
+  <aside class="notes">This month showed it: weaknesses that have always existed were found in today's crypto. Nobody knows which result comes next. (click) So build for crypto agility: change algorithms with config or an upgrade, not a rewrite. If changing an algorithm needs a rewrite in 40 services, that is your real problem.
+EXAMPLE: A universal power strip: when the plug type changes, you swap an adapter, you don't rewire the house.</aside>
+</section>
+
+<section class="slide" data-sec="4">
+  <h2>Not the future. It's <em>already your traffic.</em></h2>
+  <div class="tenlocks" data-step="1" data-fx="none"><i class="pq" style="--i:0"></i><i class="pq" style="--i:1"></i><i class="pq" style="--i:2"></i><i class="pq" style="--i:3"></i><i class="pq" style="--i:4"></i><i class="pq" style="--i:5"></i><i class="pq" style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div>
+  <p><b class="green" style="font-size:44px">~7 in 10</b> human HTTPS requests to Cloudflare use post-quantum key exchange.</p>
+  <p class="xs muted">Chrome 131+, Firefox 132+, iMessage PQ3, Signal. Source: radar.cloudflare.com/post-quantum (check the live number)</p>
+  <aside class="notes">(click) About 7 in 10 human HTTPS requests to Cloudflare already use post-quantum key exchange. Your users' browsers already speak it. The question is whether your backends, SDKs and AWS calls do.</aside>
+</section>
+
+<section class="slide" data-sec="4" data-scene="deadlines">
+  <h2>The deadlines are <em>written down.</em></h2>
+  <div class="tl">
+    <div class="axis"></div>
+    <div class="today" id="tl-today"><span>today</span></div>
+    <div class="ev" data-y="2027" data-step="1"><div class="yr">2027</div><p>NSA CNSA 2.0: new national security purchases comply</p></div>
+    <div class="ev low" data-y="2028" data-step="1"><div class="yr">2028</div><p>UK NCSC: discovery done, plan ready</p></div>
+    <div class="ev" data-y="2030" data-step="2"><div class="yr">2030</div><p>NIST IR 8547 (draft): RSA/ECC 112-bit deprecated<br><b class="mono" data-until="2030-01-01"></b></p></div>
+    <div class="ev low" data-y="2031" data-step="2"><div class="yr">2031</div><p>UK NCSC: high-priority migrations done</p></div>
+    <div class="ev" data-y="2035" data-step="3"><div class="yr">2035</div><p>NIST: RSA/ECC disallowed · NCSC: done<br><b class="mono" data-until="2035-01-01"></b></p></div>
+  </div>
+  <p class="xs muted" data-step="3">US Executive Order 14412 (June 2026) speeds up the federal move. AWS: regulators set PQ deadlines for confidentiality as early as 2027, authentication 2029.</p>
+  <aside class="notes">(click) 2027: US national security purchases must meet CNSA 2.0. 2028: the UK wants discovery done. (click) 2030: NIST plans to deprecate RSA and elliptic curves at today's common sizes, the countdown is live. 2031: UK high-priority migrations done. (click) 2035: NIST disallows them completely. Even if you're not in the US or UK, these dates reach you through customers, audits and vendor questionnaires.</aside>
+</section>
+
+<!-- ================= 05 THE INVENTORY ================= -->
+<section class="slide" data-sec="5" data-status="planning">
+  <div class="kick">section 05 / 08</div>
+  <h1 class="decrypt">The inventory</h1>
+  <p class="muted">You can't move what you can't see.</p>
+  <div class="ladder" data-now="5"></div>
+  <aside class="notes">Halfway. Now: what do you actually do? Step one, the inventory. You can't move what you can't see.</aside>
+</section>
+
+<section class="slide" data-sec="5" data-scene="inventory" data-steps="2">
+  <h2>A crypto inventory is just <em>a table.</em></h2>
+  <table>
+    <thead><tr><th>where</th><th>algorithm</th><th>library / version</th><th>owner</th><th>shelf life</th></tr></thead>
+    <tbody id="inv">
+      <tr data-step="1" data-shelf="1" style="view-transition-name:inv1"><td>session cookies</td><td class="mono">HMAC-SHA256</td><td class="mono">framework</td><td>web team</td><td><span class="chip">1 hr</span></td></tr>
+      <tr data-step="1" data-shelf="5" style="view-transition-name:inv2"><td>public ALB</td><td class="mono">ELBSecurityPolicy-2016-08</td><td class="mono">ELB</td><td>platform</td><td><span class="chip amber">5 yrs</span></td></tr>
+      <tr data-step="1" data-shelf="10" style="view-transition-name:inv3"><td>orders-api → KMS</td><td class="mono">TLS · X25519</td><td class="mono">boto3 · OpenSSL 3.0</td><td>payments</td><td><span class="chip red">10 yrs</span></td></tr>
+      <tr data-step="1" data-shelf="15" style="view-transition-name:inv4"><td>firmware signing</td><td class="mono">RSA-2048</td><td class="mono">KMS asymmetric key</td><td>device team</td><td><span class="chip red">15 yrs</span></td></tr>
+    </tbody>
+  </table>
+  <p class="sm" data-step="2"><span class="chip ink">sorted by shelf life</span> &nbsp;not by system size.</p>
+  <aside class="notes">Five columns: where, which algorithm, which library and version, who owns it, and the shelf life of the data. Start with a spreadsheet. (click) Example rows, made up but typical. (click) Then sort by shelf life, not by system size. The firmware signing key jumps to the top: 15 years, and devices in the field can't easily change their trust roots.
+EXAMPLE: A fridge clean-out: sort by expiry date, not by how big the box is.</aside>
+</section>
+
+<section class="slide" data-sec="5">
+  <h2>AWS already knows <em>half of it.</em></h2>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span class="t">inventory.sh</span></div>
+    <div class="body" style="font-size:16px"><span class="ln c" data-step="0"># every KMS key and its algorithm</span><span class="ln cmd" data-step="0"><span class="p">$</span> for k in $(aws kms list-keys --query 'Keys[].KeyId' --output text); do</span><span class="ln cmd" data-step="0">    aws kms describe-key --key-id "$k" --query 'KeyMetadata.[KeyId,KeySpec,KeyUsage]' --output text; done</span><span class="ln" data-step="1"> </span><span class="ln c" data-step="1"># every ACM certificate and its key algorithm</span><span class="ln cmd" data-step="1"><span class="p">$</span> aws acm list-certificates --query 'CertificateSummaryList[].[DomainName,KeyAlgorithm]' --output table</span><span class="ln" data-step="2"> </span><span class="ln c" data-step="2"># every load balancer TLS policy</span><span class="ln cmd" data-step="2"><span class="p">$</span> aws elbv2 describe-listeners --load-balancer-arn "$LB" --query 'Listeners[].[Port,SslPolicy]' --output table</span></div>
+  </div>
+  <p class="sm muted" data-step="2">Then add what AWS can't see: TLS libraries, OpenSSL in each image, SDK versions.</p>
+  <aside class="notes">AWS can tell you a lot, per account and per region. Every KMS key and its spec: RSA and ECC keys are your signature backlog, SYMMETRIC_DEFAULT is fine. (click) Every ACM certificate and its key algorithm. (click) Every load balancer's TLS policy, old policies are quick wins. What AWS can't see is inside your containers: which OpenSSL, which SDK version. Your SBOM tools help there.</aside>
+</section>
+
+<section class="slide" data-sec="5">
+  <h2>CloudTrail tells you <em class="amber">who still talks classical.</em></h2>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span class="t">CloudWatch Logs · metric filter · from the AWS KMS docs</span></div>
+    <div class="body" style="font-size:19px"><span class="ln cmd" data-step="0">{ ($.eventSource = "kms.amazonaws.com")</span><span class="ln cmd" data-step="0">  &amp;&amp; ($.userIdentity.invokedBy NOT EXISTS)</span><span class="ln cmd" data-step="0">  &amp;&amp; (($.tlsDetails.keyExchange != <span class="w">"*MLKEM*"</span>)</span><span class="ln cmd" data-step="0">       || ($.tlsDetails.keyExchange NOT EXISTS)) }</span></div>
+  </div>
+  <p data-step="1">Every match is a client calling KMS <b class="amber">without</b> post-quantum TLS. Group by <span class="mono">userAgent</span>: that's your to-do list.</p>
+  <p class="xs muted" data-step="1">Key exchange is logged for KMS, Secrets Manager, STS, S3, Payment Cryptography, Private CA.</p>
+  <aside class="notes">This is the most useful slide of the talk. CloudTrail records the TLS key exchange of every KMS call. This filter, straight from the AWS docs, skips calls AWS makes for you and catches every call that did not use ML-KEM. (click) Group the matches by user agent, and that's your to-do list. Make it an alarm and watch it go to zero.</aside>
+</section>
+
+<!-- ================= 06 THE WIRE ================= -->
+<section class="slide" data-sec="6" data-status="hybrid">
+  <div class="kick">section 06 / 08</div>
+  <h1 class="decrypt">The wire</h1>
+  <p class="muted">AWS service endpoints.</p>
+  <div class="ladder" data-now="6"></div>
+  <aside class="notes">Now the wire between you and AWS.</aside>
+</section>
+
+<section class="slide" data-sec="6">
+  <h2>Shared responsibility, <em>post-quantum edition.</em></h2>
+  <div class="row">
+    <div class="card g" data-step="1"><span class="chip">AWS</span><h3>Server side</h3><p>Adds hybrid PQ TLS to service endpoints.</p><p class="sm green"><b>done for KMS, ACM, Secrets Manager, more</b></p></div>
+    <div class="card a" data-step="2"><span class="chip amber">you</span><h3>Client side</h3><p>SDK, runtime, OpenSSL, base image.</p><p class="sm amber"><b>PQ only if your client offers it</b></p></div>
+    <div class="card a" data-step="3"><span class="chip amber">you</span><h3>Your endpoints</h3><p>ALB, NLB, API Gateway, Transfer Family.</p><p class="sm amber"><b>you pick a PQ TLS policy</b></p></div>
+  </div>
+  <aside class="notes">Same model as everything on AWS. (click) AWS upgrades the server side. (click) You upgrade the client: SDK, runtime, OpenSSL, base image. TLS picks the best option both sides support. If your client only offers X25519, you get X25519, with no error and no warning. (click) And on your own endpoints, load balancers and API Gateway, you choose the policy.</aside>
+</section>
+
+<section class="slide" data-sec="6">
+  <h2>Where hybrid PQ TLS is <em>live today.</em></h2>
+  <div class="row">
+    <div class="card g" data-step="0" data-fx="scale"><span class="chip">● X25519MLKEM768</span><h3>AWS KMS</h3><p class="sm">All Regions, all endpoints, <b>including FIPS 140-3</b></p></div>
+    <div class="card g" data-step="0" data-fx="scale"><span class="chip">● X25519MLKEM768</span><h3>AWS Certificate Manager</h3><p class="sm">FIPS and non-FIPS endpoints</p></div>
+    <div class="card g" data-step="0" data-fx="scale"><span class="chip">● X25519MLKEM768</span><h3>AWS Secrets Manager</h3><p class="sm">All Regions except China. Agent, Lambda extension, CSI driver prefer it by default</p></div>
+  </div>
+  <div class="stagger" data-step="1" style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip gray">S3</span><span class="chip gray">STS</span><span class="chip gray">IAM</span><span class="chip gray">IAM Roles Anywhere</span><span class="chip gray">Private CA</span><span class="chip gray">Payment Cryptography</span><span class="chip gray">DynamoDB</span><span class="chip gray">CloudFront</span><span class="chip gray">+ growing</span></div>
+  <aside class="notes">KMS, on all endpoints including FIPS. ACM. Secrets Manager, where the agent, Lambda extension and CSI driver already prefer it. (click) And a growing list: S3, STS, IAM, Private CA and more. These three went first for a reason, next slide.</aside>
+</section>
+
+<section class="slide" data-sec="6">
+  <h2>Why these first? Look at <em class="red">what crosses the wire.</em></h2>
+  <table>
+    <tr><th>call</th><th>what travels inside TLS</th></tr>
+    <tr data-step="1"><td class="mono">secretsmanager:GetSecretValue</td><td>your database password, API keys</td></tr>
+    <tr data-step="2"><td class="mono">kms:GenerateDataKey</td><td>a <b class="red">plaintext</b> data key: the key to your S3 objects</td></tr>
+    <tr data-step="3"><td class="mono">kms:Decrypt</td><td>the decrypted secret</td></tr>
+    <tr data-step="4"><td class="mono">acm:ExportCertificate</td><td>a certificate's <b class="red">private key</b></td></tr>
+  </table>
+  <p class="sm muted" data-step="4">Record that today, break the TLS later, and you hold the keys to everything.</p>
+  <aside class="notes">Why these three first? Look at what travels inside the TLS. (click) GetSecretValue: your database password. (click) GenerateDataKey: a plaintext data key, the key to your S3 objects. (click) Decrypt: the decrypted secret. (click) ExportCertificate: a private key. Record that today, break the TLS later, and you hold the keys to everything. The safe is fine, the courier is the problem: GenerateDataKey literally hands the courier the safe key.</aside>
+</section>
+
+<!-- ================= 07 YOUR CLIENTS ================= -->
+<section class="slide" data-sec="7">
+  <div class="kick">section 07 / 08</div>
+  <h1 class="decrypt">Your clients</h1>
+  <p class="muted">The server is ready. Is your client?</p>
+  <div class="ladder" data-now="7"></div>
+  <aside class="notes">The server is ready. Is your client?</aside>
+</section>
+
+<section class="slide" data-sec="7">
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span class="t">recorded 9 Dec 2026 · docker alpine · OpenSSL 3.5.10 · ap-southeast-1</span><span class="grow"></span><span class="chip" style="background:#1e2228">● replay</span></div>
+    <div class="body" style="font-size:15.5px"><span class="ln cmd" data-step="0"><span class="p">$</span> openssl s_client -groups X25519MLKEM768 -connect <span class="h">kms</span>.ap-southeast-1.amazonaws.com:443 -brief</span><span class="ln" data-step="0">Protocol version: TLSv1.3</span><span class="ln" data-step="0">Peer certificate: CN=kms.ap-southeast-1.amazonaws.com</span><span class="ln" data-step="0">Negotiated TLS1.3 group: <span class="v">X25519MLKEM768</span></span><span class="ln cmd" data-step="1"><span class="p">$</span> openssl s_client -groups X25519MLKEM768 -connect <span class="h">acm</span>.ap-southeast-1.amazonaws.com:443 -brief</span><span class="ln" data-step="1">Negotiated TLS1.3 group: <span class="v">X25519MLKEM768</span></span><span class="ln cmd" data-step="1"><span class="p">$</span> openssl s_client -groups X25519MLKEM768 -connect <span class="h">secretsmanager</span>.ap-southeast-1.amazonaws.com:443 -brief</span><span class="ln" data-step="1">Negotiated TLS1.3 group: <span class="v">X25519MLKEM768</span></span><span class="ln c" data-step="2"># same endpoint, but this client only offers classical</span><span class="ln cmd" data-step="2"><span class="p">$</span> openssl s_client -groups X25519 -connect <span class="h">kms</span>.ap-southeast-1.amazonaws.com:443 -brief</span><span class="ln" data-step="2">Protocol version: TLSv1.3</span><span class="ln" data-step="2">Peer Temp Key: <span class="w">X25519, 253 bits</span></span><span class="ln" data-step="2"><span class="r">  ↑ no error. no warning. just classical.</span></span></div>
+  </div>
+  <aside class="notes">This is a real recording from Wednesday, OpenSSL 3.5 in Docker against the Singapore region. KMS: hybrid. (click) ACM and Secrets Manager: hybrid. (click) Now the same KMS endpoint, but my client only offers the old group. It works perfectly. No error. No warning. Just classical. That's the trap.</aside>
+</section>
+
+<section class="slide center" data-sec="7" data-kx="X25519">
+  <p class="big">Nothing breaks. You just stay <em class="amber">classical, silently.</em></p>
+  <p class="muted sm">(check the footer)</p>
+  <aside class="notes">Nothing breaks. You just stay classical, silently. Look at the footer: it switched back to X25519 on purpose. No outage will force this migration. You only find out with CloudTrail, or in 2035.</aside>
+</section>
+
+<section class="slide" data-sec="7" data-kx="X25519MLKEM768">
+  <h2>Which SDKs offer it <em>by default?</em></h2>
+  <table style="font-size:18px">
+    <tr><th style="width:190px">status</th><th>SDK / runtime</th></tr>
+    <tr data-step="1"><td><span class="chip">on by default</span></td><td class="mono">Go 1.24+ · Node.js 22.20+ / 24.9+ · Rust SDK (after Aug 2025) · Kotlin 1.5.78+ (Linux) · Java v2 CRT client 2.35.11+ · Chrome 131+ · Firefox 132+</td></tr>
+    <tr data-step="2"><td><span class="chip amber">OpenSSL 3.5+</span></td><td class="mono">Python / boto3 · AWS CLI v2 (Linux installer 2.34.54+ bundles it) · PHP · Ruby · C++ default client · .NET on Linux</td></tr>
+    <tr data-step="2"><td><span class="chip amber">newer runtime</span></td><td class="mono">.NET 10 on Windows/macOS · Java default JDK client: JDK 27+</td></tr>
+    <tr data-step="3"><td><span class="chip red">no plans</span></td><td class="mono">SDK for SAP ABAP · Swift · Tools for PowerShell</td></tr>
+  </table>
+  <p class="xs muted">docs.aws.amazon.com/sdkref/latest/guide/pqtls-details.html · versions change, check before you upgrade</p>
+  <aside class="notes">Most of the work is versions, not code. (click) On by default: Go 1.24, recent Node.js, the Rust SDK, Kotlin on Linux, the Java CRT client, modern browsers. Go and Node got it free with a runtime upgrade. (click) Needs OpenSSL 3.5: Python and boto3, the AWS CLI on Linux, PHP, Ruby. Python depends on the OpenSSL your Python was built with. (click) Newer runtime: .NET 10, JDK 27. A few have no plans yet.</aside>
+</section>
+
+<section class="slide" data-sec="7">
+  <h2>Java: <em>one line</em> on the CRT client.</h2>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span class="t">KmsPq.java · software.amazon.awssdk:aws-crt-client</span></div>
+    <div class="body" style="font-size:19px"><span class="ln c" data-step="0">// 2.35.11+ prefers PQ by default. The flag makes the intent explicit.</span><span class="ln cmd" data-step="0">SdkAsyncHttpClient awsCrtHttpClient = AwsCrtAsyncHttpClient.builder()</span><span class="ln cmd" data-step="0">        <span class="v">.postQuantumTlsEnabled(true)</span></span><span class="ln cmd" data-step="0">        .build();</span><span class="ln" data-step="0"> </span><span class="ln cmd" data-step="0">KmsAsyncClient kmsAsync = KmsAsyncClient.builder()</span><span class="ln cmd" data-step="0">        .httpClient(awsCrtHttpClient)</span><span class="ln cmd" data-step="0">        .build();</span></div>
+  </div>
+  <p class="sm muted">Full sample: github.com/aws-samples/aws-kms-pq-tls-example</p>
+  <aside class="notes">For Java: the CRT HTTP client, and one flag. From 2.35.11 it's on by default, the flag just makes the intent clear.</aside>
+</section>
+
+<section class="slide" data-sec="7" data-status="verified">
+  <h2>Don't trust it. <em>Prove it.</em></h2>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span class="t">real CloudTrail event · my laptop · 9 Dec 2026 · account details removed</span></div>
+    <div class="body" style="font-size:18px"><span class="ln" data-step="0">"eventTime": "2026-12-09T10:35:05Z",</span><span class="ln" data-step="0">"eventSource": "kms.amazonaws.com",</span><span class="ln" data-step="0">"eventName": "ListKeys",</span><span class="ln" data-step="0">"userAgent": "aws-cli/2.43.3 md/awscrt#0.38.1 os/macos#27.2.0 ...",</span><span class="ln" data-step="0">"tlsDetails": {</span><span class="ln" data-step="0">    "tlsVersion": "TLSv1.3",</span><span class="ln" data-step="0">    "cipherSuite": "TLS_AES_256_GCM_SHA384",</span><span class="ln" data-step="0">    "clientProvidedHostHeader": "kms.ap-southeast-1.amazonaws.com",</span><span class="ln" data-step="1" data-wait="400">    <span class="v">"keyExchange": "X25519MLKEM768"</span>   <span class="p">← ✓ post-quantum</span></span><span class="ln" data-step="0">}</span></div>
+  </div>
+  <p class="sm" data-step="1">Upgrade one client → find its calls in CloudTrail → check <span class="mono">keyExchange</span>.</p>
+  <aside class="notes">This is a real CloudTrail event from my own account. I ran one AWS CLI command on my Mac on Wednesday while preparing this talk. (click) Key exchange: X25519MLKEM768. A current CLI already speaks post-quantum to KMS. That's the loop: upgrade a client, find its calls in CloudTrail, check this field. If it shows plain X25519, something in between is still classical: the SDK, OpenSSL, or a proxy.</aside>
+</section>
+
+<section class="slide" data-sec="7">
+  <h2>Things that will <em class="amber">bite you.</em></h2>
+  <div class="row">
+    <div class="card a" data-step="1"><span class="chip amber">old base images</span><p style="margin-top:10px">OpenSSL below 3.5 in a container or Lambda layer. Silent fallback.</p></div>
+    <div class="card a" data-step="2"><span class="chip amber">middleboxes</span><p style="margin-top:10px">Bigger first message. Old proxies and DPI firewalls may drop it.</p></div>
+  </div>
+  <div class="row">
+    <div class="card a" data-step="3"><span class="chip amber">TLS 1.2</span><p style="margin-top:10px">Hybrid PQ key exchange is TLS 1.3 only.</p></div>
+    <div class="card a" data-step="4"><span class="chip amber">pinned versions</span><p style="margin-top:10px">Lock files and golden AMIs freeze old SDKs for years.</p></div>
+  </div>
+  <aside class="notes">(click) Old base images with OpenSSL below 3.5: silent fallback. (click) Middleboxes that drop the bigger first message. (click) TLS 1.2: hybrid is TLS 1.3 only. (click) Pinned versions and golden AMIs that freeze old SDKs for years. And if you run a corporate egress proxy that terminates TLS, the proxy is now the client that matters. Check it.</aside>
+</section>
+
+<!-- ================= 08 YOUR ENDPOINTS ================= -->
+<section class="slide" data-sec="8">
+  <div class="kick">section 08 / 08</div>
+  <h1 class="decrypt">Your endpoints</h1>
+  <p class="muted">Your front doors, then the next wave: signatures.</p>
+  <div class="ladder" data-now="8"></div>
+  <aside class="notes">Last step: your own front doors, and signatures.</aside>
+</section>
+
+<section class="slide" data-sec="8">
+  <h2>Your front doors need <em>you</em> to opt in.</h2>
+  <table style="font-size:20px">
+    <tr><th>service</th><th>what to do</th></tr>
+    <tr data-step="1"><td>CloudFront (viewer side)</td><td><span class="chip">automatic</span> no change needed</td></tr>
+    <tr data-step="2"><td>ALB / NLB</td><td>PQ policy, e.g. <span class="mono green"><b>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</b></span></td></tr>
+    <tr data-step="2"><td>API Gateway · Transfer Family</td><td>select a PQ TLS security policy</td></tr>
+  </table>
+  <div class="card a" data-step="3"><span class="chip amber">gotcha</span><p style="margin-top:8px">The console defaults to a PQ policy. CLI, CloudFormation and CDK still default to <span class="mono decrypt" data-step="3">ELBSecurityPolicy-2016-08</span>. <b>Set it in your IaC.</b></p></div>
+  <aside class="notes">CloudFront: automatic for viewers. Load balancers: pick a PQ policy, like ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09. API Gateway and Transfer Family: select a PQ TLS policy. (click) And the gotcha: the console defaults to a PQ policy, but CLI, CloudFormation and CDK still default to the 2016 policy. If you built your load balancer with Terraform or CDK and never set it, you're probably on the 2016 policy. One line in IaC fixes it. FIPS and CNSA 2.0 variants exist if you need them.</aside>
+</section>
+
+<section class="slide" data-sec="8">
+  <h2>Next wave: <em>signatures.</em> Pilot now, migrate later.</h2>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i><span class="t">ml-dsa.sh</span></div>
+    <div class="body" style="font-size:18px"><span class="ln c" data-step="0"># a post-quantum signing key in KMS</span><span class="ln cmd" data-step="0"><span class="p">$</span> aws kms create-key --key-spec <span class="v">ML_DSA_65</span> --key-usage SIGN_VERIFY</span><span class="ln" data-step="1"> </span><span class="ln c" data-step="1"># sign a release with it</span><span class="ln cmd" data-step="1"><span class="p">$</span> aws kms sign --key-id "$KEY" --message fileb://release.tar.gz \</span><span class="ln cmd" data-step="1">    --message-type RAW --signing-algorithm <span class="v">ML_DSA_SHAKE_256</span></span></div>
+  </div>
+  <div class="row" data-step="2">
+    <div class="card g"><p class="sm"><b>KMS:</b> ML-DSA-44/65/87, plus ML-KEM keys</p></div>
+    <div class="card g"><p class="sm"><b>Private CA:</b> ML-DSA CAs and certificates</p></div>
+    <div class="card g"><p class="sm"><b>IAM Roles Anywhere:</b> ML-DSA trust anchors</p></div>
+  </div>
+  <aside class="notes">KMS can already create ML-DSA keys and sign with them. (click) Private CA can issue ML-DSA certificates, and IAM Roles Anywhere accepts them. (click) Pilot now on something you control end to end: signing your own release artifacts, or an internal Private CA for service-to-service mTLS. Measure the size impact. Don't replace your public certificates yet, browsers aren't there.</aside>
+</section>
+
+<!-- ================= CLOSE ================= -->
+<section class="slide" data-sec="8" data-status="verified">
+  <div class="kick">monday.todo</div>
+  <h2>On <em>Monday:</em></h2>
+  <ul class="todo">
+    <li data-step="1"><span class="box"></span>Write down your three secrets with the longest shelf life.</li>
+    <li data-step="2"><span class="box"></span>Add the CloudTrail filter: who calls KMS and Secrets Manager without ML-KEM?</li>
+    <li data-step="3"><span class="box"></span>Upgrade one SDK or base image. Prove it in CloudTrail.</li>
+    <li data-step="4"><span class="box"></span>Set a PQ TLS policy on one load balancer, in IaC.</li>
+  </ul>
+  <aside class="notes">Four things, none needs a budget or a project plan. Each takes an afternoon. (click) Write down your three secrets with the longest shelf life. (click) Add the CloudTrail filter. (click) Upgrade one SDK or base image and prove it in CloudTrail. (click) Set a PQ policy on one load balancer, in your IaC. Together they start your inventory, give you a metric, and prove the path works.</aside>
+</section>
+
+<section class="slide center" data-scene="close" data-steps="1">
+  <svg class="envelope" viewBox="0 0 180 112" aria-label="The sealed envelope again" style="width:200px;height:124px"><rect x="2" y="2" width="176" height="108" rx="8" fill="#fff" stroke="#15181c" stroke-width="2"/><path d="M2 10 L90 66 L178 10" fill="none" stroke="#15181c" stroke-width="2"/><circle id="close-seal" cx="90" cy="66" r="14" fill="#c98a1a" style="transition:fill 1s"/></svg>
+  <p class="big" style="font-size:50px">Someone is recording your 2026 traffic.<br>Make sure that in 2035 it's <em>still just noise.</em></p>
+  <p class="noise" id="close-noise"></p>
+  <aside class="notes">Remember the envelope? Someone is recording your 2026 traffic. (click, the seal turns green) The text below is what your traffic should look like to anyone, in any year: noise. Not panic. Just make sure that in 2035, it's still just noise.</aside>
+</section>
+
+<section class="slide">
+  <h2>Thank you. <em>Questions?</em></h2>
+  <div class="row">
+    <div class="col" style="gap:6px"><span class="kick">understand</span><p class="xs">What is PQC · Cloudflare Learning</p><p class="xs">Shor's algorithm · Computerphile</p><p class="xs">How Shor factors 314191 · minutephysics</p><span class="kick" style="margin-top:10px">standards</span><p class="xs">NIST PQC project · FIPS 203 · FIPS 204</p></div>
+    <div class="col" style="gap:6px"><span class="kick">how others did it</span><p class="xs">Signal PQXDH · Apple iMessage PQ3</p><p class="xs">Cloudflare PQ docs · radar.cloudflare.com</p><span class="kick" style="margin-top:10px">plan</span><p class="xs">NCSC PQC migration timelines</p><p class="xs">NIST IR 8547 · Open Quantum Safe</p></div>
+    <div class="col" style="gap:6px"><span class="kick">aws</span><p class="xs">aws.amazon.com/security/post-quantum-cryptography</p><p class="xs">KMS docs: Using hybrid post-quantum TLS</p><p class="xs">SDK reference: PQ TLS details</p><p class="xs">aws-samples/aws-kms-pq-tls-example</p></div>
+  </div>
+  <p class="mono sm muted" style="margin-top:14px">Muhammad Sumon Molla Selim · Upmo AI · AWS Community Day Bangladesh 2026</p>
+  <aside class="notes">Thank you. All the resources are on this slide. Questions?
+QUICK ANSWERS: Is RSA broken today? No, the risk is recorded traffic and slow migrations. · Did AI break encryption? "No immediate and widespread threat", details not public, NIST's new standards not affected. · Re-encrypt S3? No, protect the data keys in transit. · Only for big companies? No, it's mostly SDK and image upgrades, and the CloudTrail check is free. · SSH? Recent OpenSSH uses hybrid PQ key exchange by default, keep it updated. · QKD? Special hardware, not practical for cloud APIs. · Bitcoin? Elliptic curve signatures, so in the "breaks" column, out of scope.
+DON'T KNOW?: "Good question, I don't want to guess. Find me after, or I'll follow up."</aside>
+</section>
+
+</div>
+
+<div id="foot">
+  <span>key exchange</span><span id="foot-kx" class="chip amber">X25519</span>
+  <span class="grow"></span>
+  <span class="log">● every step is logged</span><span id="foot-n"></span>
+</div>
+</div>
+<div id="notes"></div>
+<script src="scenes.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
